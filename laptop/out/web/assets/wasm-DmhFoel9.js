@@ -1,0 +1,1 @@
+var e=new URL(`shiki-onig-Du5pRr7Y.wasm`,import.meta.url).href,t=fetch(e).then(e=>{if(!e.ok)throw Error(`Failed to load Shiki Oniguruma WASM (${e.status})`);return e.arrayBuffer()}).then(e=>new Uint8Array(e)),n=async e=>WebAssembly.instantiate(await t,e).then(e=>e.instance.exports);export{n as default,n as getWasmInstance,t as wasmBinaryPromise};

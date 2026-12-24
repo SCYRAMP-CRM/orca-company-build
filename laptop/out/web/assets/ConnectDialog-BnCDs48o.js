@@ -1,0 +1,1 @@
+import{Co as e,zo as t}from"./agents-api-BPuzWF1m.js";import{t as n}from"./jira-connect-dialog-B8BFTH0w.js";var r=t(),i=e();function a(e){let t=(0,r.c)(3),{model:a}=e,{jiraConnectOpen:o,setJiraConnectOpen:s}=a,c;return t[0]!==o||t[1]!==s?(c=(0,i.jsx)(n,{open:o,onOpenChange:s}),t[0]=o,t[1]=s,t[2]=c):c=t[2],c}export{a as TaskPageJiraConnectDialog};

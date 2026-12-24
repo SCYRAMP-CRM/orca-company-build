@@ -1,0 +1,1 @@
+export{t as default}from"./git-commit-B8PhEpvG.js";

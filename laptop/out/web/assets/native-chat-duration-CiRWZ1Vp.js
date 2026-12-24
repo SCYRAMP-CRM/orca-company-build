@@ -1,0 +1,1 @@
+function e(e){let t=Number.isFinite(e)?Math.max(0,Math.floor(e)):0;if(t<60)return`${t}s`;let n=Math.floor(t/60),r=t%60;return n<60?`${n}m ${r}s`:`${Math.floor(n/60)}h ${n%60}m ${r}s`}export{e as t};

@@ -1,0 +1,1 @@
+import{Rl as e,VM as t,WM as n}from"./web-index-COL4wstJ.js";function r(){return e(n,t,t)}export{r as t};

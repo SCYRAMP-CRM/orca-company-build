@@ -1,0 +1,1 @@
+var e=class extends Error{voiceError;constructor(e,t){super(`voice-mode: ${e}`),this.name=`VoiceFailure`,this.voiceError=t===void 0?{code:e}:{code:e,detail:t}}};function t(t){return t instanceof e?t.voiceError:{code:`unknown`}}export{t as n,e as t};

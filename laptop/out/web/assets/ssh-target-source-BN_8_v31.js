@@ -1,0 +1,1 @@
+function e(e){let t=e.configHost??e.label;return!!(t&&e.label===t&&e.configHost===t&&e.host!==t)}function t(t){return t.source===`ssh-config`||t.source===void 0&&e(t)}export{t};

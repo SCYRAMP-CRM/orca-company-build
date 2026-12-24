@@ -1,0 +1,3 @@
+import{Dut as e,Nq as t,eet as n,out as r,ps as i,zq as a}from"./web-index-COL4wstJ.js";function o(t){return e(t)&&!r(t.body)}function s(e,r){let s=i(e.filter(o),[],r),c=s.findLastIndex(a),l=t(s.slice(Math.max(c,0))).contributors.at(-1);if(!l)return;let u=l.questions.map(e=>e.question).join(`
+
+`);return{itemId:l.sourceRowId,text:n(u,8e3)??``}}function c(e,t,n){let{awaiting:r}=n;return l([...r?.text&&t&&!t.some(e=>e.id===r.itemId||a(e))?[{sourceRowId:r.itemId,callSlot:0,timestamp:null,questions:[{question:r.text,multiSelect:!1,options:[]}],responseMode:`message`}]:[],...e],n.skippedThrough)}function l(e,t){let n=t===void 0?-1:e.findLastIndex(e=>e.sourceRowId===t);return n<0?e:e.slice(n+1)}export{c as n,s as t};

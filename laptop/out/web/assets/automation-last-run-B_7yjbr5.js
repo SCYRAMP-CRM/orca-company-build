@@ -1,0 +1,1 @@
+function e(e){let t=new Map;for(let n of e){let e=t.get(n.automationId);(!e||n.createdAt>e.createdAt)&&t.set(n.automationId,n)}return t}function t(e){return e===`dispatch_failed`?`failed`:e===`completed`?`succeeded`:e===`pending`||e===`dispatching`||e===`dispatched`?`running`:e.startsWith(`skipped`)?`skipped`:`unknown`}export{e as n,t};

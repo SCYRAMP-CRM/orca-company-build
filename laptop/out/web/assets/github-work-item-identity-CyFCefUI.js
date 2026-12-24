@@ -1,0 +1,1 @@
+import{q_t as e}from"./web-index-COL4wstJ.js";function t(t){let n=t.url?e(t.url):null;return n?{type:n.type,number:n.number}:{type:t.type,number:t.number}}export{t};

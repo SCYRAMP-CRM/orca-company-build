@@ -1,0 +1,1 @@
+var e=new Map(Object.entries({aix:`AIX`,android:`Android`,cygwin:`Cygwin`,darwin:`macOS`,freebsd:`FreeBSD`,haiku:`Haiku`,linux:`Linux`,netbsd:`NetBSD`,openbsd:`OpenBSD`,sunos:`Solaris`,win32:`Windows`}));function t(t){return t?e.get(t)??null:null}export{t};

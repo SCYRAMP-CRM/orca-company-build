@@ -1,0 +1,1 @@
+import{n as e}from"./use-bot-panel-fold-CntZySJH.js";import{QO as t}from"./App-D9nLJZk3.js";import{Qt as n}from"./terminal-DGaUVakj.js";var r=t(`bots.upNext.unseen`,[`lookAround`,`bot`]);function i(t){let n=r.useCount(t);return e(t?.id??null,`suggestions`)?0:n}async function a(e){try{await n(e,`bots.upNext.seen`,{botId:e.id})}catch{}r.read(e.hostId)}export{i as n,a as t};

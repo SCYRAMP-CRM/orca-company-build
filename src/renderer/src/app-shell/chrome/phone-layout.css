@@ -1,0 +1,674 @@
+/*
+ * Phone layout (web client only). use-phone-layout-controller.ts sets data-phone-layout on <html> when the
+ * main pointer is a finger and the screen is narrow or short, and data-phone-panel to "list" or "right"
+ * while a drawer is open. Nothing here applies otherwise, so desktop and tablet layouts stay as they are.
+ * One pane at a time: the chat fills the screen; the chat list and the side panel slide over it.
+ */
+html[data-phone-layout] {
+  --app-header-height: 44px;
+  --workspace-tab-row-height: 44px;
+  --split-tab-strip-height: 44px;
+  --pill-height: 44px;
+  --tab-strip-gap: 2px;
+  /* The group pins one pixel above the bottom of the padded 44px host card. */
+  --sidebar-group-top: 47px;
+  --phone-drawer-width: min(100vw - 28px, 420px);
+}
+
+/* Keep the app clear of notches and the gesture bar (viewport-fit=cover is set in web-index.html). */
+html[data-phone-layout] .app-layout {
+  box-sizing: border-box;
+  width: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* The list drawer: the rail and the chat list in one column over the chat. */
+html[data-phone-layout]:not([data-phone-panel='list'])
+  [data-app-left-column]
+  > :not(.titlebar-left) {
+  display: none !important;
+}
+html[data-phone-layout][data-phone-panel='list'] [data-app-left-column] {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--phone-drawer-width);
+  max-width: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  background: var(--worktree-sidebar);
+  box-shadow: 0 0 32px rgb(0 0 0 / 0.35);
+}
+html[data-phone-layout][data-phone-panel='list'] [data-app-left-column] .titlebar-left {
+  top: env(safe-area-inset-top);
+  left: env(safe-area-inset-left);
+}
+html[data-phone-layout][data-phone-panel='list'] [data-left-column-list] {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: var(--app-header-height);
+}
+html[data-phone-layout][data-phone-panel='list'] [data-left-column-list] > div,
+html[data-phone-layout][data-phone-panel='list'] #workspace-list-region {
+  width: 100% !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+html[data-phone-layout] [data-sidebar-resize-handle] {
+  display: none;
+}
+
+/* A collapsed header holds only the list button; the name and the back/forward arrows show in the drawer. */
+html[data-phone-layout]:not([data-phone-panel='list'])
+  :is(.titlebar, .titlebar-left)
+  .titlebar-app-name,
+html[data-phone-layout]:not([data-phone-panel='list'])
+  :is(.titlebar, .titlebar-left)
+  [data-titlebar-history] {
+  display: none;
+}
+/* The collapsed header is the list button alone; the rail it normally overhangs is not in the row. */
+html[data-phone-layout] .app-layout {
+  --collapsed-sidebar-header-width: 52px !important;
+}
+
+/* The side panel: full screen over the chat. */
+html[data-phone-layout][data-phone-panel='right'] [data-right-sidebar-open] {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100% !important;
+  max-width: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  box-sizing: border-box;
+  background: var(--app-canvas);
+}
+
+/* Touch targets of at least 44 px in the top bar. */
+html[data-phone-layout] :is(.sidebar-toggle, .titlebar-icon-button) {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+/* While the keyboard is up, the bottom bars give their room to the message box. */
+html[data-phone-layout][data-phone-keyboard]
+  :is([data-orca-status-bar], [data-web-route-main] + nav) {
+  display: none;
+}
+
+/*
+ * Touch targets of at least 44 px for the controls that are smaller on desktop. Rows of small icons get
+ * their real size back; the vertical margin keeps the row's own height where it was.
+ */
+html[data-phone-layout] [data-tab-close-button]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+/* The tab strip scrolls by swipe, so its two scroll arrows give their room to the tabs. */
+html[data-phone-layout] .terminal-tab-strip ~ button,
+html[data-phone-layout] button[class~='h-pill'][class~='w-5'] {
+  display: none;
+}
+html[data-phone-layout]
+  :is(
+    [data-agent-quick-launch],
+    [data-pane-actions-menu-trigger],
+    .pane-title-actions button,
+    [data-native-chat-jump-latest]
+  ),
+html[data-phone-layout] [data-native-chat-root] :is(button, [role='button'])[class~='size-6'],
+html[data-phone-layout] :is([data-activity-item-id], [data-activity-overflow-trigger]) {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+html[data-phone-layout] .pane-title-actions button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+html[data-phone-layout]
+  :is(
+    .pane-title-actions button,
+    [data-native-chat-root] :is(button, [role='button'])[class~='size-6']
+  ) {
+  margin-block: -10px;
+}
+/* The bottom status bar and its buttons. */
+html[data-phone-layout] [data-orca-status-bar] {
+  height: 44px;
+  min-height: 44px;
+}
+html[data-phone-layout] [data-orca-status-bar] :is(button, [role='button']) {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+
+/* Landscape is short: the status bar waits for portrait and the bottom bar is slimmer. */
+@media (max-height: 500px) {
+  html[data-phone-layout] [data-orca-status-bar] {
+    display: none;
+  }
+  html[data-phone-layout] [data-web-route-main] + nav > div {
+    height: 48px;
+  }
+}
+
+/* The chat list drawer: every control is at least 44 px; section headers grow to fit. */
+html[data-phone-layout][data-phone-panel='list']
+  [data-app-left-column]
+  :is(button, [role='button'], a[href]):not([class~='absolute']):not([class*='group/grab']) {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+html[data-phone-layout][data-phone-panel='list']
+  [data-app-left-column]
+  [data-sidebar-section-header] {
+  height: auto;
+  min-height: 44px;
+}
+html[data-phone-layout][data-phone-panel='list'] [data-app-left-column] {
+  & nav:has([data-app-rail-item]),
+  & div:has(> nav [data-app-rail-item]) {
+    min-width: 44px;
+  }
+
+  & [data-sidebar-header-actions] > div:has(button) {
+    width: auto;
+    height: auto;
+  }
+
+  & [data-sidebar-section-header='projects'] {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  & [data-sidebar-section='projects'] {
+    min-width: max-content;
+    height: 44px;
+  }
+
+  & [data-sidebar-section-header='projects'] > :last-child {
+    margin-left: auto;
+  }
+
+  & [data-contextual-tour-target='sidebar-navigation'] > button,
+  & [data-sidebar-section-title],
+  & [data-bot-sidebar-chat],
+  & [data-worktree-title-inline-rename=''] {
+    font-size: var(--text-sm);
+  }
+
+  & [data-worktree-card-surface] {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  & [data-worktree-title-inline-rename=''].truncate,
+  & [data-bot-sidebar-chat] > span.truncate {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  & [data-bot-sidebar-chat] {
+    height: auto;
+  }
+
+  & [data-worktree-sticky-header] > div {
+    min-height: 44px;
+  }
+}
+
+/* Android already pads all four edges of its WebView, including in landscape. */
+html[data-orca-window][data-phone-layout] .app-layout,
+html[data-orca-window][data-phone-layout][data-phone-panel='list'] [data-app-left-column],
+html[data-orca-window][data-phone-layout][data-phone-panel='right'] [data-right-sidebar-open] {
+  padding: 0;
+}
+html[data-orca-window][data-phone-layout][data-phone-panel='list']
+  [data-app-left-column]
+  .titlebar-left {
+  top: 0;
+  left: 0;
+}
+html[data-orca-window] [data-web-route-main] + nav {
+  padding-bottom: 0;
+}
+html[data-orca-window][data-orca-keyboard='1']
+  :is([data-orca-status-bar], [data-web-route-main] + nav) {
+  display: none;
+}
+html[data-orca-window='wide'] [data-app-left-column][data-list-visible],
+html[data-orca-window='wide']
+  [data-shell-card]
+  .scrollbar-sleek-parent:has(> [data-sidebar-resize-handle]):not([data-app-left-column] *) {
+  width: var(--orca-list-width, 25%);
+  min-width: 0;
+}
+html[data-orca-window='wide']
+  [data-app-left-column]
+  [data-left-column-list]:has([data-sidebar-resize-handle]) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-orca-window='wide']
+  [data-app-left-column]
+  .scrollbar-sleek-parent:has(> [data-sidebar-resize-handle]),
+html[data-orca-window='wide'] [data-sidebar-content-shell]:has(+ [data-sidebar-resize-handle]) {
+  width: 100% !important;
+  min-width: 0;
+}
+html[data-orca-window='wide'] [data-sidebar-resize-handle] {
+  display: none;
+}
+html[data-orca-window='wide'] [data-web-view-divider] {
+  /* Keep the seam visible without covering the centers of narrow sidebar tools. */
+  translate: -25% -50%;
+  touch-action: none;
+  width: var(--orca-touch-size, 44px);
+  height: calc(var(--orca-touch-size, 44px) * 1.35);
+}
+html[data-orca-window='wide'] [data-web-view-divider] > span {
+  position: relative;
+  left: -25%;
+}
+html[data-orca-window='wide'] [data-right-sidebar-open] {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 40;
+  max-width: 90%;
+  background: var(--app-canvas);
+}
+html[data-orca-window='wide'] [data-shell-card] {
+  position: relative;
+}
+html[data-orca-window='wide'] .sidebar-toggle {
+  min-width: var(--orca-touch-size, 44px);
+}
+html[data-orca-window='wide'] .titlebar-left {
+  overflow: hidden;
+}
+
+html[data-orca-edge][data-phone-panel='list'] [data-app-left-column],
+html[data-orca-edge][data-phone-panel='right'] [data-right-sidebar-open] {
+  padding-top: var(--orca-safe-top);
+}
+html[data-orca-edge][data-phone-panel='list'] [data-app-left-column] .titlebar-left {
+  top: var(--orca-safe-top);
+}
+html[data-orca-window='wide'][data-orca-edge] [data-right-sidebar-open] {
+  top: 0;
+}
+
+[data-sidebar-bots-split]:has(> [data-web-view-height]) {
+  flex-shrink: 0;
+  height: var(--orca-bots-height, auto) !important;
+  max-height: var(--orca-bots-height, 40%) !important;
+  min-height: 0 !important;
+}
+[data-sidebar-bots-split]:has(> [data-web-view-height='below']) {
+  padding-bottom: var(--orca-touch-size, 44px);
+}
+[data-sidebar-bots-split]:has(> [data-web-view-height='above']) {
+  padding-top: var(--orca-touch-size, 44px);
+}
+[data-web-view-height] {
+  touch-action: none;
+  user-select: none;
+  left: 0;
+  right: 0;
+  height: var(--orca-touch-size, 44px);
+}
+[data-web-view-height='below'] {
+  bottom: 0;
+}
+[data-web-view-height='above'] {
+  top: 0;
+}
+[data-web-view-height][data-dragging] {
+  background: var(--accent);
+}
+[data-web-view-height][data-dragging] > span {
+  background: var(--foreground);
+}
+
+html[data-orca-window] {
+  --app-header-height: max(var(--orca-touch-size), calc(52 * var(--orca-unit)));
+}
+html[data-orca-window] [data-app-left-column] [data-chat-list-view-option]::after {
+  content: none !important;
+}
+html[data-orca-window] [data-chat-list-view-switch] {
+  flex-wrap: wrap;
+}
+html[data-orca-window] [data-chat-list-view-switch] [data-chat-list-view-option] {
+  padding-inline: 2px;
+  min-height: var(--orca-touch-size);
+}
+
+html[data-orca-window='narrow'][data-phone-layout] {
+  --phone-drawer-width: min(calc(100vw - 28px), calc(420 * var(--orca-unit)));
+}
+
+/* Keep the divider outside both scroll areas, including in a short keyboard viewport. */
+[data-sidebar-content-viewport]:has(> [data-web-floor-region]) {
+  overflow: clip;
+}
+
+[data-web-floor-region],
+html[data-orca-window] [data-sidebar-bots-split] > .flex:has([data-bot-sidebar-list]) {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+
+[data-web-floor-region] {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-web-floor-region] > :not([data-sidebar-projects-list]) {
+  flex-shrink: 0;
+}
+
+[data-sidebar-bots-split]:has(> [data-web-view-height]) [data-bot-sidebar-list] {
+  min-height: max(3rem, var(--orca-touch-size, 44px));
+}
+
+/* Android's expanded hit areas can add a horizontal scroll range to the vertical list. */
+html[data-orca-window] [data-sidebar-content-viewport] {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+/* The quarter-width column can be narrower than the title and the three tools together. */
+html[data-orca-window='wide'] [data-sidebar-section-header] {
+  flex-wrap: wrap;
+  height: auto;
+  gap: 0;
+  padding-inline: 4px;
+}
+html[data-orca-window='wide'] [data-sidebar-section] {
+  flex: 1 0 max-content;
+  max-width: 100%;
+  height: var(--orca-touch-size);
+}
+html[data-orca-window='wide'] [data-sidebar-section-header] > :last-child {
+  margin-inline-start: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 0;
+}
+html[data-orca-window='wide'] [data-sidebar-header-actions] {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  gap: 0;
+}
+html[data-orca-window='wide'] [data-sidebar-header-actions] > div:has(button),
+html[data-orca-window='wide'] [data-sidebar-section-header] span:has(> button) {
+  width: auto;
+}
+html[data-orca-window='wide']
+  [data-sidebar-section-header]
+  button:not([data-sidebar-section-fold]) {
+  min-height: var(--orca-touch-size);
+  min-width: var(--orca-touch-size);
+}
+html[data-orca-window='wide'] [data-sidebar-section-header] button::after {
+  content: none !important;
+}
+
+/* Reserve the same last column in both headings, including while either section is folded. */
+html [data-app-left-column] [data-sidebar-content-viewport] [data-compact-header] {
+  --target: var(--orca-touch-size, 44px);
+  --heading-size: max(var(--text-xs), calc(12 * var(--orca-unit, 1px)));
+  --slot: var(--target);
+  container-type: inline-size;
+  flex-wrap: nowrap;
+  height: var(--target);
+  min-height: var(--target);
+  gap: 0;
+  margin-top: 0;
+  padding-inline: 0;
+
+  @media (pointer: fine) {
+    --target: var(--orca-touch-size, 28px);
+  }
+
+  &[data-compact-header='more'] {
+    --slot: min(var(--target), max(20cqw, calc((100cqw - 5.5 * var(--heading-size)) / 3)));
+    --heading-size: min(max(var(--text-xs), calc(12 * var(--orca-unit, 1px))), 7.55cqw);
+  }
+
+  & > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    gap: 0;
+  }
+
+  & [data-section-actions],
+  & [data-section-actions] > div,
+  & [data-sidebar-header-actions] {
+    width: auto;
+    height: auto;
+    max-width: none;
+    margin-inline-start: 0;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  & [data-sidebar-header-actions] > div:has(button),
+  & [data-projects-collapse-toggle],
+  & [data-bots-collapse-toggle] {
+    width: auto;
+    height: auto;
+  }
+
+  & [data-section-actions] button,
+  & [data-sidebar-section-fold],
+  & [data-chat-list-view-trigger],
+  & :is([data-projects-collapse-toggle], [data-bots-collapse-toggle]) button {
+    min-height: var(--target) !important;
+    min-width: var(--slot) !important;
+    height: var(--target);
+    padding-inline: 0;
+  }
+
+  & [data-section-actions] button,
+  &[data-sidebar-title-control] [data-sidebar-section-fold] {
+    width: var(--slot);
+  }
+
+  & [data-sidebar-section='bots']:has([data-bots-collapse-toggle]) [data-sidebar-section-fold] {
+    inset-inline-end: var(--slot);
+  }
+
+  & button::after {
+    content: none !important;
+  }
+
+  & [data-sidebar-section='bots'] > span:has(> svg) {
+    order: -1;
+    width: var(--slot);
+  }
+
+  & [data-sidebar-section-title='bots'],
+  & [data-chat-list-view-trigger] {
+    font-size: var(--heading-size);
+    padding-inline: 0;
+    color: var(--worktree-sidebar-foreground);
+  }
+
+  & [data-chat-list-view-trigger] {
+    width: 5.8em;
+    max-width: calc(100% - var(--slot));
+    gap: 0.1em;
+    justify-content: flex-start;
+  }
+
+  & [data-chat-list-view-trigger] svg {
+    width: 0.9em;
+    height: auto;
+  }
+
+  & [data-sidebar-section-fold] > span {
+    width: var(--slot);
+    height: var(--target);
+  }
+
+  & [data-section-actions] button svg,
+  & [data-sidebar-section-fold] svg {
+    width: calc(1.15 * var(--heading-size));
+    height: auto;
+  }
+
+  & [data-sidebar-section='bots'] > span:has([data-bots-collapse-toggle]),
+  & [data-chat-list-view-trigger] + div {
+    margin-inline-start: auto;
+  }
+}
+
+[data-header-menu] {
+  padding: 0.25rem;
+  width: max(14rem, calc(218 * var(--orca-unit, 1px)));
+  max-width: var(--radix-popover-content-available-width);
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+
+  & [role='menuitem'] {
+    width: 100%;
+    height: auto;
+    min-height: var(--orca-touch-size, 44px);
+    font-size: max(var(--text-sm), calc(14 * var(--orca-unit, 1px)));
+    justify-content: flex-start;
+    white-space: normal;
+    text-align: start;
+    padding-inline: 0.75em;
+    gap: 0.65em;
+  }
+
+  & [role='menuitem'] svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  & [role='menuitem']::after {
+    content: none !important;
+  }
+}
+
+[data-chat-list-view-menu] {
+  min-width: max(9rem, calc(136 * var(--orca-unit, 1px)));
+
+  & [role='menuitemradio'] {
+    min-height: var(--orca-touch-size, 44px);
+    font-size: max(var(--text-sm), calc(14 * var(--orca-unit, 1px)));
+    padding-inline-start: 2.25em;
+  }
+
+  & [role='menuitemradio'] > span {
+    left: 0.65em;
+  }
+
+  & [role='menuitemradio'] :is(span, svg) {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/* The Android wrapper expands both the row and its nested actions with ::after.
+ * Keep each touch inside its own control so a menu tap cannot select the chat. */
+html[data-orca-window] [data-agent-chat-group] :is([data-bot-sidebar-chat], button)::after,
+html[data-orca-window] [data-bot-sidebar-chat]::after {
+  content: none !important;
+}
+
+html[data-orca-window] [data-agent-chat-group] [data-bot-sidebar-chat] {
+  min-height: var(--orca-touch-size, 44px);
+  gap: 2px;
+}
+
+html[data-orca-window] [data-agent-group-actions],
+html[data-orca-window] [data-agent-chat-group] [data-chat-menu] button {
+  width: var(--orca-touch-size, 44px);
+  height: var(--orca-touch-size, 44px);
+  flex-shrink: 0;
+}
+
+html[data-orca-window] [data-agent-chat-group] [data-bot-sidebar-chat] > [data-chat-end] {
+  width: var(--orca-touch-size, 44px);
+  max-width: none;
+}
+
+/* Reserve real space for the name, the menu and the drag grip in a narrow split. */
+html[data-orca-window] [data-bot-sidebar-entry] {
+  container: agent-entry / inline-size;
+}
+
+@container agent-entry (max-width: 210px) {
+  [data-agent-chat-list] {
+    margin-left: 0 !important;
+  }
+  [data-agent-group-toggle] {
+    gap: 2px;
+    padding-inline: 2px;
+    min-height: var(--orca-touch-size, 44px);
+    height: auto;
+  }
+  [data-agent-group-toggle] > svg:nth-child(2),
+  [data-agent-group-title] ~ span,
+  [data-agent-chat-group] [data-chat-main] {
+    display: none;
+  }
+  [data-agent-group-title] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+}
+
+@container agent-entry (max-width: 150px) {
+  [data-agent-chat-group] [data-sidebar-order-row] {
+    padding-bottom: 44px;
+  }
+  [data-agent-chat-group] [data-sidebar-order-grip] {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+  }
+  [data-agent-chat-group] [data-sidebar-order-row] [data-bot-sidebar-chat] {
+    position: relative;
+  }
+  [data-agent-chat-group] [data-sidebar-order-row] [data-chat-end] {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    height: 44px;
+  }
+}
+
+/* The cover display can render the desktop layout scaled down. Keep the drawer
+ * row tall enough for the scaled menu icon even when the list has one slot. */
+html[data-orca-window][data-phone-panel='list']
+  [data-agent-chat-group]
+  :is([data-bot-sidebar-chat], [data-agent-group-toggle]) {
+  min-height: max(44px, var(--orca-touch-size, 44px)) !important;
+}

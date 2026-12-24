@@ -1,0 +1,1 @@
+var e=8388608,t=15e3,n=614400,r=1048576,i=new TextEncoder,a=new Uint8Array(Math.max(n,r)+1);function o(e,t){if(e.length>t)return!0;if(e.length*3<=t)return!1;let n=i.encodeInto(e,a.subarray(0,t+1));return n.written>t||n.read<e.length}function s(e){return o(e,n)}function c(e){return o(e,r)}function l(e,t){return t?!c(e):!s(e)}export{e as a,n as i,c as n,t as o,s as r,l as t};

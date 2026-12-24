@@ -1,0 +1,4 @@
+provider: github
+owner: SCYRAMP-CRM
+repo: orca-company-build
+updaterCacheDirName: orca-company-updater

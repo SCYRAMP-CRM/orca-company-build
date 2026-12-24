@@ -1,0 +1,1 @@
+import{Co as e,K as t,zo as n}from"./agents-api-BPuzWF1m.js";var r=n(),i=e();function a(){let e=(0,r.c)(4),n=t(),a;e[0]===n?a=e[1]:(a=n(`auto.components.sidebar.WorktreeOpenInMenu.localOnly`,`Local only`),e[0]=n,e[1]=a);let o;return e[2]===a?o=e[3]:(o=(0,i.jsx)(`span`,{className:`ml-auto shrink-0 text-[11px] text-muted-foreground`,children:a}),e[2]=a,e[3]=o),o}export{a as t};

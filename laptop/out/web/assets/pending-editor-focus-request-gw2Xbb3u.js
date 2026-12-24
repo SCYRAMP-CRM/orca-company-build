@@ -1,0 +1,1 @@
+function e(e,t){return!e||t.worktreeId===void 0||t.viewStateId===void 0?!1:e.fileId===t.fileId&&e.worktreeId===t.worktreeId&&e.viewStateId===t.viewStateId}export{e as t};

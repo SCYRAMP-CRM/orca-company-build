@@ -1,0 +1,6 @@
+out/** -text -diff
+/Start.cmd text eol=crlf
+/Start.ps1 text eol=lf
+/README.md text eol=lf
+/RELEASE.json text eol=lf
+/SHA256SUMS text eol=lf

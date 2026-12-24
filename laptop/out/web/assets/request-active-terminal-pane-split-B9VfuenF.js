@@ -1,0 +1,1 @@
+import{o as e}from"./terminal-DGaUVakj.js";function t(t){window.dispatchEvent(new CustomEvent(e,{detail:t}))}export{t};

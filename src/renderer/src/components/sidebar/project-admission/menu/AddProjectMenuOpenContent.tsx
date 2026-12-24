@@ -1,0 +1,188 @@
+import React, { useCallback, useRef, useState } from 'react'
+import { FolderOpen, Globe, Plus, type LucideIcon } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuShortcut
+} from '@/components/ui/dropdown-menu'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
+import { IS_LOCAL_WEB_PREVIEW } from '@/web/web-local-preview'
+import type { AddRemoteHostMode } from '../../host-admission/ssh/AddRemoteHostDialog'
+import type { AddFloorMenuAction, AddRepoDialogEntryRequest } from '../dialog/add-repo-dialog-types'
+import { useAddRepoHostSelection } from '../host-selection/use-add-repo-host-selection'
+import { AddFloorHostSubmenu } from './AddProjectHostSubmenu'
+import { launchAddFloorMenuAction } from './launch-add-project-menu-action'
+
+const NOOP_SET_STEP = (): void => {}
+
+const ACTION_ITEMS: readonly {
+  action: AddFloorMenuAction
+  Icon: LucideIcon
+  label: (t: Translate) => string
+  showShortcut?: boolean
+}[] = [
+  {
+    action: 'browse',
+    Icon: FolderOpen,
+    label: (t) => t('auto.components.sidebar.AddProjectMenu.browseFolder', 'Browse folder…'),
+    showShortcut: true
+  },
+  {
+    action: 'clone',
+    Icon: Globe,
+    label: (t) => t('auto.components.sidebar.AddProjectMenu.cloneFromUrl', 'Clone from URL…')
+  },
+  {
+    action: 'create',
+    Icon: Plus,
+    label: (t) => t('auto.components.sidebar.AddProjectMenu.createNewProject', 'Create new floor…')
+  }
+]
+
+export function AddFloorMenuOpenContent({
+  defaultHostId,
+  onOpenEntryRequest,
+  onBeforeLaunchAction,
+  onOpenRemoteHostDialog,
+  onNavigateBack,
+  onCloseAutoFocus,
+  onCloseMenu,
+  autoFocusFirstItem,
+  side,
+  align,
+  sideOffset,
+  preserveWorkspaceBoardOpen,
+  rowVariant = 'default'
+}: {
+  defaultHostId: ExecutionHostId | null
+  onOpenEntryRequest: (request: AddRepoDialogEntryRequest) => void
+  onBeforeLaunchAction?: () => void
+  onOpenRemoteHostDialog: (mode: AddRemoteHostMode) => void
+  onNavigateBack?: () => void
+  onCloseAutoFocus?: (event: Event) => void
+  onCloseMenu: () => void
+  autoFocusFirstItem: boolean
+  side: 'top' | 'right' | 'bottom' | 'left'
+  align: 'start' | 'center' | 'end'
+  sideOffset: number
+  preserveWorkspaceBoardOpen: boolean
+  rowVariant?: 'default' | 'combobox'
+}): React.JSX.Element {
+  const t = useTranslate()
+  const [hostSubOpen, setHostSubOpen] = useState(false)
+  const firstActionRef = useRef<HTMLDivElement>(null)
+  const hostSelection = useAddRepoHostSelection({
+    isOpen: true,
+    setStep: NOOP_SET_STEP,
+    defaultHostId
+  })
+  const targetHostId = IS_LOCAL_WEB_PREVIEW ? LOCAL_EXECUTION_HOST_ID : hostSelection.selectedHostId
+  const actions = IS_LOCAL_WEB_PREVIEW
+    ? ACTION_ITEMS.filter(({ action }) => action === 'create')
+    : ACTION_ITEMS
+
+  const handleSelectAction = useCallback(
+    (action: AddFloorMenuAction) => {
+      if (!targetHostId) {
+        return
+      }
+      onCloseMenu()
+      onBeforeLaunchAction?.()
+      // Why: the menu is already closed, so a native picker failure needs a visible error.
+      launchAddFloorMenuAction({ action, hostId: targetHostId, onOpenEntryRequest }).catch(
+        (err: unknown) => toast.error(err instanceof Error ? err.message : String(err))
+      )
+    },
+    [targetHostId, onBeforeLaunchAction, onCloseMenu, onOpenEntryRequest]
+  )
+
+  const actionsDisabled = !targetHostId
+  const isComboboxRows = rowVariant === 'combobox'
+  const closeHostSubmenu = (): void => {
+    if (hostSubOpen) {
+      setHostSubOpen(false)
+    }
+  }
+
+  return (
+    <DropdownMenuContent
+      side={side}
+      align={align}
+      sideOffset={sideOffset}
+      collisionPadding={8}
+      className="w-60 max-w-[calc(100vw-16px)]"
+      data-add-project-menu=""
+      data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
+      onCloseAutoFocus={onCloseAutoFocus}
+      onOpenAutoFocus={(event) => {
+        event.preventDefault()
+        if (autoFocusFirstItem) {
+          firstActionRef.current?.focus()
+        }
+      }}
+      onKeyDown={(event) => {
+        if (!onNavigateBack || hostSubOpen) {
+          return
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          onCloseMenu()
+          onNavigateBack()
+        }
+      }}
+    >
+      <div
+        className={cn(
+          'flex items-center justify-between gap-2',
+          isComboboxRows ? 'h-8 px-2.5' : 'min-h-[26px] py-0.5 pr-1 pl-2.5'
+        )}
+      >
+        <span className="shrink-0 text-2xs font-semibold text-muted-foreground select-none">
+          {t('auto.components.sidebar.SidebarHeader.addProject', 'Add floor')}
+        </span>
+        {!IS_LOCAL_WEB_PREVIEW && (
+          <AddFloorHostSubmenu
+            hostSelection={hostSelection}
+            subOpen={hostSubOpen}
+            onSubOpenChange={setHostSubOpen}
+            onOpenRemoteHostDialog={(mode) => {
+              onBeforeLaunchAction?.()
+              onOpenRemoteHostDialog(mode)
+            }}
+            onHostPicked={() => {
+              requestAnimationFrame(() => firstActionRef.current?.focus())
+            }}
+            preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+          />
+        )}
+      </div>
+      {actions.map(({ action, Icon, label, showShortcut }, index) => (
+        <DropdownMenuItem
+          key={action}
+          ref={index === 0 ? firstActionRef : undefined}
+          variant={isComboboxRows ? 'combobox' : 'default'}
+          disabled={actionsDisabled}
+          onPointerMove={closeHostSubmenu}
+          onSelect={() => handleSelectAction(action)}
+        >
+          {isComboboxRows ? (
+            <span className="flex size-4 shrink-0 items-center justify-center">
+              <Icon className="size-3.5 text-muted-foreground" />
+            </span>
+          ) : (
+            <Icon />
+          )}
+          <span className="truncate">{label(t)}</span>
+          {showShortcut ? <DropdownMenuShortcut>↵</DropdownMenuShortcut> : null}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenuContent>
+  )
+}

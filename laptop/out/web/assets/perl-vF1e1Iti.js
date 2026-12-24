@@ -1,0 +1,1 @@
+export{t as default}from"./perl-DYJAw2m2.js";

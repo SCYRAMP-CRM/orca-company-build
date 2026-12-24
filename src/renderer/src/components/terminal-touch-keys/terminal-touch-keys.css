@@ -1,0 +1,45 @@
+/* The key row above the software keyboard (touch devices only; see TerminalTouchKeys.tsx). */
+@utility terminal-touch-keys {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px 4px calc(3px + env(safe-area-inset-bottom)) 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: var(--shell-frame, var(--background));
+  border-top: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+  html[data-phone-layout] & {
+    padding-left: max(4px, env(safe-area-inset-left));
+    padding-right: max(4px, env(safe-area-inset-right));
+  }
+}
+@utility terminal-touch-key {
+  display: inline-flex;
+  flex: 1 0 44px;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card, var(--background));
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  &:active,
+  &[data-armed] {
+    background: var(--accent);
+    color: var(--accent-foreground, var(--foreground));
+  }
+  &[data-armed] {
+    border-color: var(--ring, var(--foreground));
+  }
+}

@@ -1,0 +1,133 @@
+@import './space-grotesk/index.css';
+@import './page-picker.css';
+
+/* Before a host supplies appearance settings. The web entry owns this stylesheet. */
+:root {
+  --app-font-family:
+    'Space Grotesk', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Why: the Orca root sizes itself to the whole viewport; inside the shell it fills the space above the bar. */
+[data-web-route-main] > .app-layout,
+[data-web-route-main] > [data-web-view-chat] > .app-layout {
+  height: 100%;
+  width: 100%;
+}
+
+/* The workspace owns its scrollers. Pairing, Agents and other pages keep their own overflow. */
+[data-web-route-main]:has(> [data-web-view-chat]:not([hidden]) > .app-layout) {
+  overflow: clip;
+}
+
+html[data-orca-window],
+html[data-orca-window] body {
+  height: 100%;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+
+html[data-orca-window] #root {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
+html[data-orca-window] [data-web-view-chat] > .app-layout {
+  overflow: clip;
+}
+
+/* The Android wrapper locks the page scale and expands every button's pseudo-element.
+ * These controls have their own full-size targets, so adjacent taps must not overlap. */
+[data-web-view-keys] {
+  --key: var(--orca-touch-size, 44px);
+}
+[data-web-view-keys] > button {
+  height: var(--key);
+  min-height: var(--key);
+  min-width: var(--key);
+  padding: 0 4px;
+  justify-content: center;
+  line-height: 1.1;
+  gap: 2px;
+  font-size: calc(var(--key) * 0.25);
+}
+[data-web-view-keys] > button svg {
+  width: calc(var(--key) * 0.43);
+  height: calc(var(--key) * 0.43);
+  pointer-events: none;
+}
+[data-web-view-bar] > button::after,
+[data-web-view-keys] > button::after {
+  content: none !important;
+}
+.group\/suggestion:has(> [data-web-view-keys]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px;
+}
+.group\/suggestion:has(> [data-web-view-keys]) > [data-web-view-keys] {
+  margin-inline-start: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.group\/suggestion:has(> [data-web-view-keys]) > div[class]:has(> [contenteditable]) {
+  flex: 1 1 min(4rem, 26%);
+  min-width: 0;
+}
+[data-web-view-keys] > button[data-native-chat-prompt-suggestion-touch] {
+  white-space: normal;
+  max-width: calc(var(--key) * 1.8);
+  height: auto;
+}
+/* Stop vertical chaining here. Nested code blocks and panels keep their own scroll axes. */
+html[data-orca-message-size],
+html[data-orca-message-size] body,
+html[data-orca-message-size] [data-native-chat-scroll] {
+  overscroll-behavior-y: none;
+}
+
+/* Older edge-to-edge wrappers pass the status inset in CSS pixels. */
+html[data-orca-edge] [data-web-route-main] {
+  padding-top: var(--orca-safe-top);
+  background: var(--background);
+}
+html[data-orca-edge] :is([data-web-notes], [data-crm-overlay]) {
+  padding-top: var(--orca-safe-top);
+}
+html[data-orca-edge] [data-web-notes] > header {
+  padding-top: 0.5rem;
+}
+html[data-orca-edge] [data-web-view-keys] {
+  direction: ltr;
+}
+
+html[data-orca-message-size] .native-chat-composer-card button[data-size='icon-round'] {
+  min-height: var(--orca-touch-size);
+  min-width: var(--orca-touch-size);
+}
+html[data-orca-message-size] .native-chat-composer-card button[data-size='icon-round']::after {
+  content: none !important;
+}
+
+@media (pointer: coarse) {
+  /* Fold cover runs the desktop layout at a reduced scale. Keep Agents at reading size. */
+  @supports (zoom: calc(1px / 1px)) {
+    html[data-orca-message-size] [data-agents-page]:not(:has([data-agents-chat])) {
+      zoom: max(1, calc(var(--orca-unit) / 1px));
+      --orca-touch-size: 44px;
+    }
+  }
+  [data-agents-sidebar] :is(button, input[type='search'], label),
+  [data-agents-page] :is([role='tab'], [data-agents-back]),
+  [data-agents-tab='template-instances'] :is(button, input, select) {
+    min-height: var(--orca-touch-size, 44px);
+    min-width: var(--orca-touch-size, 44px);
+  }
+  [data-agents-sidebar] button::after,
+  [data-agents-page] :is([role='tab'], [data-agents-back])::after,
+  [data-agents-tab='template-instances'] button::after {
+    content: none !important;
+  }
+}

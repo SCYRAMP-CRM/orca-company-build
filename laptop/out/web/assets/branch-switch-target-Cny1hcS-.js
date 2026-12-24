@@ -1,0 +1,1 @@
+function e(e){return e.length>0&&e!==`@`&&!e.startsWith(`-`)&&!e.startsWith(`/`)&&!e.endsWith(`/`)&&!e.endsWith(`.`)&&!/[\s~^:?*[\\]/.test(e)&&!Array.from(e).some(e=>e.charCodeAt(0)<32||e.charCodeAt(0)===127)&&!e.includes(`..`)&&!e.includes(`@{`)&&!e.split(`/`).some(e=>!e||e.startsWith(`.`)||e.endsWith(`.lock`))}export{e as t};

@@ -1,0 +1,1 @@
+import{Ui as e,npt as t}from"./web-index-COL4wstJ.js";import{bv as n}from"./App-D9nLJZk3.js";var r=t(()=>({opened:new Set,openedAt:0}));function i(t){let i=e(t);if(!i)return;let a=n(i),{opened:o}=r.getState();r.setState({opened:o.has(a)?o:new Set([...o,a]),openedAt:Date.now()})}export{r as n,i as t};

@@ -1,0 +1,29 @@
+/* Keep the injected WebView hit area inside the grip, clear of the row and fold strip. */
+[data-sidebar-order-grip] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+[data-sidebar-order-grip]::after {
+  display: none;
+}
+[data-order-held] {
+  color: var(--foreground);
+  background: var(--accent);
+}
+[data-sidebar-order-row][data-order-edge]::before {
+  content: '';
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  inset-inline: 4px;
+  height: 3px;
+  border-radius: var(--radius);
+  background: var(--worktree-sidebar-foreground);
+  box-shadow: 0 0 0 1px var(--worktree-sidebar);
+}
+[data-sidebar-order-row][data-order-edge='before']::before {
+  top: 0;
+}
+[data-sidebar-order-row][data-order-edge='after']::before {
+  bottom: 0;
+}

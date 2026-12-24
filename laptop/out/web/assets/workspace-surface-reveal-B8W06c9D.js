@@ -1,0 +1,1 @@
+import{Bt as e,F4 as t,Vt as n,iht as r,oht as i,zt as a}from"./web-index-COL4wstJ.js";function o(o,s,c){if(t(s)){n(o);return}let l=e(o);o.setActiveView(`terminal`),c?o.setActiveWorktree(s,r(o,s)??void 0,{createdTabIds:c}):i(o,s),a(o,s,l),o.isNavigatingHistory||o.recordWorktreeVisit(s),o.revealWorktreeInSidebar(s)}function s(e,r){t(r)?n(e):i(e,r)}export{s as n,o as t};

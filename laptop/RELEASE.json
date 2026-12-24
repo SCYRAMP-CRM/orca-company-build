@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "c56fc88dea22526062a535a3ad0218d54a0c2b0d",
+  "platform": "win32-x64",
+  "packagedAtUtc": "2026-12-24T15:16:41Z",
+  "fileCount": 2681,
+  "bytes": 277988698,
+  "orcadVersion": "0.1.0+76422a84bc9f",
+  "filesSha256": "6434f2dd983812005d2938682b97ad688a037e37776d185834b39ac2e3081396"
+}

@@ -1,0 +1,140 @@
+import type { CommandSpec } from '../discovery/command-spec'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+
+export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
+  {
+    path: ['project', 'list'],
+    summary: 'List durable floors known to Orca',
+    usage: 'orca floor list [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    examples: ['orca floor list', 'orca floor list --json']
+  },
+  {
+    path: ['project', 'setups'],
+    summary: 'List floor host setups',
+    usage: 'orca floor setups [--floor <id>] [--host <host>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'project', 'host'],
+    notes: [
+      "Lists only the Orca that answers: a floor set up only on a paired server is not listed until you ask that server. --environment <environment-id> returns everything that server lists, with its own machine's rows as hostId local; --host runtime:<environment-id> returns only those rows and leaves out the server's SSH targets. --environment local pins the read to this machine whatever ORCA_ENVIRONMENT or a pairing code selects.",
+      'A setup means a floor is available on a host at a concrete filesystem path.',
+      '--host runtime:<environment-id> runs the command on that paired Orca server instead of filtering this runtime; unknown environment ids are rejected rather than answered with an empty list.',
+      'Run `orca environment list` to see the environment ids that runtime:<environment-id> accepts. It matches ids only, never environment names.',
+      "A routed --host runtime:<id> also lists that server's own local-stamped setups, because both spellings name the machine the command reached."
+    ],
+    examples: [
+      'orca floor setups',
+      'orca floor setups --floor github:stablyai/orca',
+      'orca floor setups --host local',
+      'orca floor setups --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3'
+    ]
+  },
+  {
+    path: ['project', 'setup-existing-folder'],
+    summary: 'Make a floor available on a host by importing an existing folder',
+    usage:
+      'orca floor setup-existing-folder --floor <id> --host <host> --path <path> [--kind git|folder] [--display-name <name>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'project', 'host', 'path', 'kind', 'display-name'],
+    notes: [
+      'For remote runtimes, --path must be an absolute path on the remote server.',
+      '--host takes local, ssh:<target-id>, runtime:<environment-id>, or the bare host name `orca host list` prints for any of them.',
+      'SSH targets are set up through the desktop UI because the desktop client owns SSH connections.',
+      "--floor takes a floor id or an existing floor's name. A remote-backed Git folder's floor id usually comes from its remote: github:owner/repo, github:<host>/owner/repo for GitHub Enterprise, or git:<host>/<path> for other remotes."
+    ],
+    examples: [
+      'orca floor setup-existing-folder --floor github:stablyai/orca --host local --path ~/orca',
+      'orca floor setup-existing-folder --floor github:stablyai/orca --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --path /home/me/orca --kind git --json'
+    ]
+  },
+  {
+    path: ['project', 'setup-clone'],
+    summary: 'Make a floor available on a host by cloning a repository',
+    usage:
+      'orca floor setup-clone --floor <id> --host <host> --url <clone-url> --destination <path> [--folder-name <name>] [--display-name <name>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'project',
+      'host',
+      'url',
+      'destination',
+      'folder-name',
+      'display-name'
+    ],
+    notes: [
+      'For remote runtimes, --destination must be an absolute parent directory on the remote server.',
+      '--folder-name sets the folder created inside --destination; it defaults to the repository name from the URL.',
+      '--host takes local, ssh:<target-id>, runtime:<environment-id>, or the bare host name `orca host list` prints for any of them.',
+      'SSH targets are cloned through the desktop UI because the desktop client owns SSH connections.'
+    ],
+    examples: [
+      'orca floor setup-clone --floor github:stablyai/orca --host local --url https://github.com/stablyai/orca.git --destination ~/src',
+      'orca floor setup-clone --floor github:stablyai/orca --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --url https://github.com/stablyai/orca.git --destination /srv --json'
+    ]
+  },
+  {
+    path: ['project', 'setup-create'],
+    summary: 'Create independent floor host setup metadata',
+    usage:
+      'orca floor setup-create --floor <id> --host <host> [--setup-id <id>] [--path <path>] [--kind git|folder] [--display-name <name>] [--worktree-base-path <path>] [--git-username <name>] [--state ready|not-set-up|setting-up|error|unsupported] [--method imported-existing-folder|cloned|provisioned] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'project',
+      'host',
+      'setup-id',
+      'path',
+      'kind',
+      'display-name',
+      'worktree-base-path',
+      'git-username',
+      'state',
+      'method'
+    ],
+    notes: [
+      'Creates setup metadata without registering a repo compatibility record.',
+      '--host takes local, ssh:<target-id>, runtime:<environment-id>, or the bare host name `orca host list` prints for any of them.',
+      'Use setup-existing-folder when Orca should import and manage an actual checkout path now.'
+    ],
+    examples: [
+      'orca floor setup-create --floor github:stablyai/orca --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --state setting-up --method provisioned --json'
+    ]
+  },
+  {
+    path: ['project', 'setup-update'],
+    summary: 'Update floor host setup metadata',
+    usage:
+      'orca floor setup-update --setup <setup-id> [--host <host>] [--display-name <name>] [--path <path>] [--worktree-base-path <path>] [--git-username <name>] [--kind git|folder] [--state ready|not-set-up|setting-up|error|unsupported] [--method legacy-repo|imported-existing-folder|cloned|provisioned] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'setup',
+      'host',
+      'display-name',
+      'path',
+      'worktree-base-path',
+      'git-username',
+      'kind',
+      'state',
+      'method'
+    ],
+    notes: [
+      'Repo-backed setups mirror safe fields onto the repo record.',
+      '--host picks the setup when the floor is set up on more than one host under the same setup id.',
+      'Path and availability state changes are only supported for independent setup records.'
+    ],
+    examples: [
+      'orca floor setup-update --setup github:stablyai/orca::gpu --display-name "GPU VM"',
+      'orca floor setup-update --setup github:stablyai/orca::gpu --path /srv/orca --state ready --json'
+    ]
+  },
+  {
+    path: ['project', 'setup-delete'],
+    destructive: true,
+    summary: 'Remove a floor host setup',
+    usage: 'orca floor setup-delete --setup <setup-id> [--host <host>] [--force] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'setup', 'host', 'force'],
+    notes: [
+      'Independent setups are removed directly.',
+      'Repo-backed setups remove the registered repo compatibility record.',
+      'Refuses while the floor has open terminals or saved workspace details; --force removes it anyway.'
+    ],
+    examples: ['orca floor setup-delete --setup github:stablyai/orca::gpu --json']
+  }
+]

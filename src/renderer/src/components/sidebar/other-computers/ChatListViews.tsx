@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Monitor } from 'lucide-react'
+import { ChevronDown, Monitor } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -14,14 +14,16 @@ import { onWebViewWindowChange } from '@/lib/phone-layout/web-view-window'
 import { matchesDirectoryName } from '../directory/filter-lists'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import type { ChatNamesStatus } from '../../../../../shared/chat-names/chat-names-contract'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import {
   groupChatsByDevice,
-  type ChatListView,
-  type DeviceSection
+  type ChatListView
 } from '../../../../../shared/chat-names/devices-view'
+import { isAgentChat } from '../../../../../shared/chat-names/other-computer-tree'
 import { CrmAccount } from './CrmAccount'
-import { OtherComputerChatRow } from './OtherComputerChatRow'
+import { DeviceBlock } from './DeviceBlock'
+import { useAgentsTabShown } from './use-agents-tab-shown'
 import { AddressEditor } from './ComputerAddressEditor'
 import { useChatNamesStatus, useThisComputerName } from './chat-names-store'
 import { setChatListView, useChatListView } from './chat-list-view-store'
@@ -216,82 +218,8 @@ export function ChatListViewHead({ compact = false }: { compact?: boolean }): Re
   )
 }
 
-function DeviceBlock({
-  section,
-  saveAddress
-}: {
-  section: DeviceSection
-  saveAddress: (deviceId: string, address: string | null) => Promise<boolean>
-}): React.JSX.Element {
-  const t = useTranslate()
-  const [collapsed, setCollapsed] = useState(false)
-  const Chevron = collapsed ? ChevronRight : ChevronDown
-  return (
-    <div
-      data-device-section={section.deviceId}
-      data-device-state={section.state}
-      className="border-b border-worktree-sidebar-border pb-1"
-    >
-      <div className="flex items-start">
-        <button
-          type="button"
-          aria-expanded={!collapsed}
-          aria-label={section.computerName}
-          onClick={() => setCollapsed((current) => !current)}
-          className="flex size-9 shrink-0 items-center justify-center text-worktree-sidebar-foreground/70 pointer-coarse:size-11"
-        >
-          <Chevron aria-hidden className="size-3.5" />
-        </button>
-        <ul className="min-w-0 flex-1">
-          <AddressEditor
-            computer={{
-              deviceId: section.deviceId,
-              computerName: section.computerName,
-              address: section.address,
-              state: section.state === 'this-pc' ? 'open' : section.state,
-              lastSyncAt: null
-            }}
-            onSave={saveAddress}
-          />
-        </ul>
-        <span className="shrink-0 px-2 pt-2.5 text-[11px] text-worktree-sidebar-foreground/60">
-          {section.chatCount}
-        </span>
-      </div>
-      {collapsed || section.address ? null : (
-        <p className="px-3 pb-1 text-[11px] text-worktree-sidebar-foreground/60">
-          {t('web.chatNames.saveAddressHint', 'To open these chats, save its address.')}
-        </p>
-      )}
-      {collapsed ? null : section.chatCount === 0 ? (
-        <p className="px-3 pb-1 text-[12px] text-worktree-sidebar-foreground/70">
-          {t('web.chatListView.noThreads', 'No threads from this computer yet.')}
-        </p>
-      ) : (
-        section.projects.map((floor) => (
-          <div
-            key={floor.projectName === null ? '' : floor.key}
-            data-device-project={floor.projectName ?? ''}
-          >
-            <div
-              data-device-project-name=""
-              className="truncate px-3 pt-1 text-[11px] font-semibold text-worktree-sidebar-foreground/70"
-            >
-              {floor.projectName ?? t('web.chatListView.noProject', 'No floor name')}
-            </div>
-            {floor.chats.map((chat) => (
-              <OtherComputerChatRow key={chat.key} chat={chat} inProject />
-            ))}
-          </div>
-        ))
-      )}
-    </div>
-  )
-}
-
-/** Devices view, below this computer's own list: each other computer with its projects and their
- *  threads. Online or offline like the "Other computers" block: the same rows, greyed when the
- *  computer does not answer. */
+/** Devices view, below this computer's own list: each other computer with its Floors, their workspaces
+ *  and chats. Agent chats are under the Agents tab. */
 export function OtherDevices({
   directoryTerm = ''
 }: {
@@ -301,19 +229,19 @@ export function OtherDevices({
   const model = useOtherComputerChats()
   const status = useChatNamesStatus()
   const account = status?.signIn
+  const agentsTab = useAgentsTabShown()
   const thisName = useThisComputerName()
-  const sections = useMemo(
-    () =>
-      groupChatsByDevice({
-        thisDeviceId: status?.thisDeviceId ?? null,
-        thisComputerName: thisName ?? '',
-        chats: directoryTerm
-          ? model.chats.filter((chat) => matchesDirectoryName(chat.projectName, directoryTerm))
-          : model.chats,
-        computers: model.computers
-      }).filter((section) => !section.thisPc && (!directoryTerm || section.chatCount > 0)),
-    [status?.thisDeviceId, thisName, model.chats, model.computers, directoryTerm]
-  )
+  const sections = useMemo(() => {
+    const floorChats = agentsTab ? model.chats.filter((chat) => !isAgentChat(chat)) : model.chats
+    return groupChatsByDevice({
+      thisDeviceId: status?.thisDeviceId ?? null,
+      thisComputerName: thisName ?? '',
+      chats: directoryTerm
+        ? floorChats.filter((chat) => matchesDirectoryName(chat.projectName, directoryTerm))
+        : floorChats,
+      computers: model.computers
+    }).filter((section) => !section.thisPc && (!directoryTerm || section.chatCount > 0))
+  }, [status?.thisDeviceId, thisName, agentsTab, model.chats, model.computers, directoryTerm])
   if (!isWebClientLocation() || !model.ready || (directoryTerm && sections.length === 0)) {
     return null
   }
@@ -321,21 +249,17 @@ export function OtherDevices({
     <section
       data-other-devices=""
       aria-label={t('web.chatListView.otherDevices', 'Other devices')}
-      className={cn(
-        'worktree-sidebar-scrollbar flex shrink-0 flex-col overflow-y-auto border-t border-worktree-sidebar-border',
-        account ? 'max-h-[60%]' : 'max-h-[45%]'
-      )}
+      className="worktree-sidebar-scrollbar flex max-h-[60%] shrink-0 flex-col overflow-y-auto border-t border-worktree-sidebar-border"
     >
-      {account && status ? <CrmAccount status={status} /> : null}
       {!model.connected ? (
-        account ? null : (
-          <p className="px-3 py-2 text-[12px] text-worktree-sidebar-foreground/70">
-            {t(
-              'web.otherComputers.notConnected',
-              'Connect this computer to see the chats of your other computers here.'
-            )}
-          </p>
-        )
+        <p className="px-3 py-2 text-[12px] text-worktree-sidebar-foreground/70">
+          {account
+            ? t('web.otherComputers.signInBelow', 'Sign in below to see your other computers.')
+            : t(
+                'web.otherComputers.notConnected',
+                'Connect this computer to see the chats of your other computers here.'
+              )}
+        </p>
       ) : sections.length === 0 ? (
         <p className="px-3 py-2 text-[12px] text-worktree-sidebar-foreground/70">
           {account
@@ -355,9 +279,32 @@ export function OtherDevices({
 }
 
 /** At the foot of the sidebar, whichever list is showing: only an Orca with its own CRM sign-in has
- *  this, because it has nowhere else to sign in. */
+ *  this, because it has nowhere else to sign in. Small: the sign-in and each computer's address; the
+ *  chats themselves are in the Agents and Floors tabs. */
 export function CrmSidebarBlock(): React.JSX.Element | null {
-  return useChatNamesStatus()?.signIn ? <OtherDevices /> : null
+  const status = useChatNamesStatus()
+  return status?.signIn ? <CrmBlock status={status} /> : null
+}
+
+function CrmBlock({ status }: { status: ChatNamesStatus }): React.JSX.Element {
+  const model = useOtherComputerChats()
+  // The Devices view has each address on its computer's line.
+  const view = useChatListView()
+  return (
+    <section
+      data-crm-block=""
+      className="worktree-sidebar-scrollbar flex max-h-[45%] shrink-0 flex-col overflow-y-auto border-t border-worktree-sidebar-border"
+    >
+      <CrmAccount status={status} />
+      {view !== 'devices' && model.connected && model.computers.length > 0 ? (
+        <ul className="px-1 pb-1">
+          {model.computers.map((computer) => (
+            <AddressEditor key={computer.deviceId} computer={computer} onSave={model.saveAddress} />
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  )
 }
 
 /** Below the project list: the other devices, in the Devices view only. */
@@ -367,7 +314,5 @@ export function ChatListViewTail({
   directoryTerm?: string
 } = {}): React.JSX.Element | null {
   const view = useChatListView()
-  // With a CRM sign-in they are in the block at the foot of the sidebar instead.
-  const account = useChatNamesStatus()?.signIn
-  return view === 'devices' && !account ? <OtherDevices directoryTerm={directoryTerm} /> : null
+  return view === 'devices' ? <OtherDevices directoryTerm={directoryTerm} /> : null
 }

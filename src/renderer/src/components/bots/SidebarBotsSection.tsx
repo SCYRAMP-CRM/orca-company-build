@@ -21,6 +21,7 @@ import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
 import { botSidebarEntryKey, getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { BotSidebarDragFrame, BotSidebarEntry, type BotSidebarEntryDrag } from './BotSidebarEntry'
 import { BotGroupRow } from './BotGroupRow'
+import { RemoteAgents } from '../sidebar/other-computers/RemoteAgents'
 import { SharedBotRequestRows } from './sharing/SharedBotRequestRows'
 import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { useBotGroupDelete } from './use-bot-group-delete'
@@ -387,6 +388,7 @@ export function SidebarBotsSection({
                 ) : null}
               </>
             )}
+            {collapsed ? null : <RemoteAgents directoryTerm={directoryTerm} />}
           </div>
         </BotsRevealProvider>
       </BotSidebarSearchHost>

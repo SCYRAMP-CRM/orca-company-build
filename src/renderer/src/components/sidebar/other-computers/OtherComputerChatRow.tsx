@@ -3,6 +3,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { computerOrcaUrl } from '../../../../../shared/chat-names/computer-address'
 import type { OtherComputerChat } from '../../../../../shared/chat-names/other-computer-chats'
+import { setPickedRemoteChat } from './remote-chat-notice-store'
 
 export function ago(iso: string | null, t: Translate): string {
   const then = iso ? Date.parse(iso) : Number.NaN
@@ -27,11 +28,14 @@ export function ago(iso: string | null, t: Translate): string {
  *  The same row sits in the "Other computers" block and inside a project of this computer's list. */
 export function OtherComputerChatRow({
   chat,
-  inProject = false
+  inProject = false,
+  nested = false
 }: {
   chat: OtherComputerChat
   /** Inside a project group the row is indented like the cards around it. */
   inProject?: boolean
+  /** Under its workspace or agent line, which the detail then does not repeat. */
+  nested?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const offline = chat.state === 'offline'
@@ -44,10 +48,12 @@ export function OtherComputerChatRow({
         ? t('web.otherComputers.noAddressDetail', 'Running · no address saved · {{when}}', {
             when: ago(chat.lastActiveAt, t)
           })
-        : t('web.otherComputers.activeDetail', '{{workspace}} · {{when}}', {
-            workspace: chat.workspaceName,
-            when: ago(chat.lastActiveAt, t)
-          })
+        : nested
+          ? ago(chat.lastActiveAt, t)
+          : t('web.otherComputers.activeDetail', '{{workspace}} · {{when}}', {
+              workspace: chat.workspaceName,
+              when: ago(chat.lastActiveAt, t)
+            })
   const body = (
     <>
       <span className="flex min-w-0 items-center gap-2">
@@ -66,7 +72,7 @@ export function OtherComputerChatRow({
   )
   const base = cn(
     'block min-h-11 w-full rounded-md py-1.5 text-left text-worktree-sidebar-foreground',
-    inProject ? 'pl-5 pr-2' : 'px-2'
+    nested ? 'pl-9 pr-2' : inProject ? 'pl-5 pr-2' : 'px-2'
   )
   if (chat.state === 'open' && chat.address) {
     return (
@@ -84,14 +90,19 @@ export function OtherComputerChatRow({
     )
   }
   return (
-    <div
+    <button
+      type="button"
       data-other-computer-chat=""
       data-state={chat.state}
       data-in-project={inProject ? '' : undefined}
-      aria-disabled={offline ? true : undefined}
-      className={cn(base, offline && 'cursor-not-allowed opacity-50')}
+      onClick={() => setPickedRemoteChat(chat.key)}
+      className={cn(
+        base,
+        'hover:bg-worktree-sidebar-accent focus-visible:outline-2',
+        offline && 'opacity-60'
+      )}
     >
       {body}
-    </div>
+    </button>
   )
 }

@@ -1,0 +1,1 @@
+import{IE as e,RE as t,SE as n,xE as r}from"./App-CesDrZW_.js";function i(i,a){let o=n(i,t,{sourceKinds:r}),s=n(i,e,{sourceKinds:r});return{skillName:!a||o||!s?t:e}}export{i as t};

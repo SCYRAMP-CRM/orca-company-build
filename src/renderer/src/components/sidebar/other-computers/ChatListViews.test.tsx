@@ -33,6 +33,7 @@ vi.mock('./chat-names-store', () => ({
 
 import { ChatListViewHead, ChatListViewTail, CrmSidebarBlock } from './ChatListViews'
 import { DeviceTag } from './DeviceTag'
+import { RemoteChatNotice } from './RemoteChatNotice'
 import { resetChatListViewForTest, setChatListView } from './chat-list-view-store'
 
 const found = (root: ParentNode, selector: string): HTMLElement => {
@@ -153,9 +154,16 @@ it('keeps an offline computer greyed, not a link, in the Devices view', () => {
   }
   render(<ChatListViewTail />)
   const row = found(document, '[data-other-computer-chat]')
-  expect(row.tagName).toBe('DIV')
-  expect(row.getAttribute('aria-disabled')).toBe('true')
-  expect(row.textContent).toMatch(/Offline, last active/)
+  expect(row.tagName).toBe('BUTTON')
+  expect(row.getAttribute('href')).toBeNull()
+  expect(row.textContent).toContain('Chat a')
+  render(<RemoteChatNotice />)
+  fireEvent.click(row)
+  expect(screen.getByRole('status').textContent).toBe(
+    'This chat is on LAPTOP. It cannot be used until Headscale is on.'
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('status')).toBeNull()
 })
 
 it('says to connect when this computer has no code', () => {
@@ -208,26 +216,64 @@ it('signs in to the CRM from the sidebar and forgets the password', async () => 
   expect(document.querySelector('a[href*="page=chats"]')).toBeNull()
 })
 
-it('shows a signed-in person’s other computers by Floor in the sidebar, and signs out', () => {
+it('keeps the sign-in block to the account and each computer’s address, and signs out', () => {
   status.signIn = { name: 'Made Up' }
   crm.signOut.mockResolvedValue(status)
   model.current = { ...model.current, chats: [chat('a', 'App')], computers: [laptop()] }
   render(<CrmSidebarBlock />)
   expect(screen.getByText(/Signed in to the CRM as Made Up/)).toBeTruthy()
-  const device = found(document, '[data-device-section="lap"]')
-  expect(within(device).getByText('App')).toBeTruthy()
-  expect(found(device, '[data-other-computer-chat]').getAttribute('href')).toBe(
-    'https://lap.ts.net:16788/orca?openChat=a'
-  )
+  expect(screen.getByRole('button', { name: 'Address' })).toBeTruthy()
+  expect(document.querySelector('[data-other-computer-chat]')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
   expect(crm.signOut).toHaveBeenCalledTimes(1)
 })
 
+it('shows a signed-in person each other computer by Floor, workspace and chat under Devices', () => {
+  status.signIn = { name: 'Made Up' }
+  setChatListView('devices')
+  model.current = {
+    ...model.current,
+    chats: [chat('a', 'App'), chat('b', 'Bots')],
+    computers: [laptop()]
+  }
+  render(<ChatListViewTail />)
+  const device = found(document, '[data-device-section="lap"]')
+  const workspace = found(device, '[data-device-project="App"] [data-device-workspace="ws"]')
+  expect(found(workspace, '[data-other-computer-chat]').getAttribute('href')).toBe(
+    'https://lap.ts.net:16788/orca?openChat=a'
+  )
+  // The agent's chat belongs to the Agents tab, not to a Floor.
+  expect(device.querySelector('[data-device-project="Bots"]')).toBeNull()
+  expect(document.querySelector('[data-crm-account]')).toBeNull()
+})
+
 it('has one CRM block, at the foot of the sidebar, only for an Orca with a sign-in', () => {
   expect(render(<CrmSidebarBlock />).container.innerHTML).toBe('')
-  cleanup()
+})
+
+it.each([
+  ['this-account', /sends its chat and Floor names to this account/],
+  ['by-code', /linked by a code and keeps sending/],
+  ['other-account', /nothing is sent from it for yours/]
+] as const)('says what a signed-in computer sends: %s', (sending, words) => {
+  status.signIn = { name: 'Made Up', sending }
+  render(<CrmSidebarBlock />)
+
+  expect(screen.getByText(words)).toBeTruthy()
+})
+
+it('says before the sign-in that this computer will then send its names', () => {
   status.signIn = { name: null }
-  model.current = { ...model.current, connected: false }
-  setChatListView('devices')
-  expect(render(<ChatListViewTail />).container.innerHTML).toBe('')
+  render(<CrmSidebarBlock />)
+
+  expect(screen.getByText(/then sends its chat and Floor names, never chat text/)).toBeTruthy()
+})
+
+it('says when a signed-in computer has stopped sending', () => {
+  status.signIn = { name: 'Made Up', sending: 'this-account' }
+  status.problem = 'disconnected'
+  render(<CrmSidebarBlock />)
+
+  expect(screen.getByRole('alert').textContent).toContain('no longer takes names')
+  status.problem = null
 })

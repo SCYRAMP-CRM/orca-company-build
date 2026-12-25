@@ -1,0 +1,1 @@
+import{rnt as e}from"./web-index-SoZslHh5.js";var t=`onFolderAdd`;function n(n,r){return new Promise(i=>{let a=e=>i(e);n(`confirm-non-git-folder`,{folderPath:r,[t]:a,[e]:()=>i(null)})})}function r(e){return typeof e==`function`}function i(e,n){let i=e[t];r(i)&&i(n)}export{i as n,n as t};

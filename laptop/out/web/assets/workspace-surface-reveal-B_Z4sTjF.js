@@ -1,0 +1,1 @@
+import{Bt as e,P4 as t,Rt as n,aht as r,rht as i,zt as a}from"./web-index-SoZslHh5.js";function o(o,s,c){if(t(s)){e(o);return}let l=a(o);o.setActiveView(`terminal`),c?o.setActiveWorktree(s,i(o,s)??void 0,{createdTabIds:c}):r(o,s),n(o,s,l),o.isNavigatingHistory||o.recordWorktreeVisit(s),o.revealWorktreeInSidebar(s)}function s(n,i){t(i)?e(n):r(n,i)}export{s as n,o as t};

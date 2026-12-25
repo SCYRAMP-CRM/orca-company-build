@@ -40,11 +40,13 @@ const shape = (rows: readonly HostSectionRow[]): string[] =>
   rows.map((row) =>
     row.type === 'remote-chat'
       ? `remote:${row.chat.chatId}@${row.chat.computerName}`
-      : row.type === 'remote-project-header'
-        ? `remote-project:${row.label ?? '-'}@${row.computerName}:${row.count}`
-        : row.type === 'item'
-          ? `item:${row.rowKey}`
-          : `${row.type}:${row.key}`
+      : row.type === 'remote-project-header' && row.level === 'workspace'
+        ? `ws:${row.label}`
+        : row.type === 'remote-project-header'
+          ? `remote-project:${row.label ?? '-'}@${row.computerName}:${row.count}`
+          : row.type === 'item'
+            ? `item:${row.rowKey}`
+            : `${row.type}:${row.key}`
   )
 
 describe('placing the other computers’ chats inside project groups', () => {
@@ -66,7 +68,9 @@ describe('placing the other computers’ chats inside project groups', () => {
       'header:a',
       'item:a1',
       'item:a2',
+      'ws:Videos',
       'remote:1@LAPTOP',
+      'ws:Videos',
       'remote:2@PHONE',
       'header:b',
       'item:b1'
@@ -78,10 +82,18 @@ describe('placing the other computers’ chats inside project groups', () => {
     const empty = [header('a', 'Shared Project'), header('b', 'Other'), item('b1')]
     expect(
       shape(injectRemoteChatRows(empty, new Map([['shared project', [remote('1')]]]), new Set()))
-    ).toEqual(['header:a', 'remote:1@LAPTOP', 'header:b', 'item:b1'])
+    ).toEqual(['header:a', 'ws:Videos', 'remote:1@LAPTOP', 'header:b', 'item:b1'])
     expect(
       shape(injectRemoteChatRows(rows, new Map([['other', [remote('9')]]]), new Set()))
-    ).toEqual(['header:a', 'item:a1', 'item:a2', 'header:b', 'item:b1', 'remote:9@LAPTOP'])
+    ).toEqual([
+      'header:a',
+      'item:a1',
+      'item:a2',
+      'header:b',
+      'item:b1',
+      'ws:Videos',
+      'remote:9@LAPTOP'
+    ])
   })
 
   it('leaves the list as it is (the same array) when nothing matches or nothing is sent', () => {
@@ -122,6 +134,7 @@ describe('placing the other computers’ chats inside project groups', () => {
       'host-header:h1',
       'header:a',
       'item:a1',
+      'ws:Videos',
       'remote:1@LAPTOP',
       'host-header:h2',
       'header:a2',
@@ -168,12 +181,16 @@ describe('project groups for threads of projects only the other computers have',
     )
     expect(shape(remoteFloorGroupRows(placement, new Set()))).toEqual([
       'remote-project:Only Laptop@LAPTOP:1',
+      'ws:Videos',
       'remote:1@LAPTOP',
       'remote-project:Only Laptop@TABLET:1',
+      'ws:Videos',
       'remote:2@TABLET',
       'remote-project:Second@LAPTOP:1',
+      'ws:Videos',
       'remote:3@LAPTOP',
       'remote-project:-@LAPTOP:1',
+      'ws:Videos',
       'remote:4@LAPTOP'
     ])
   })
@@ -183,18 +200,22 @@ describe('project groups for threads of projects only the other computers have',
     const rows = remoteFloorGroupRows(placement, new Set())
     expect(shape(rows)).toEqual([
       'remote-project:no-project-name@LAPTOP:1',
+      'ws:Videos',
       'remote:1@LAPTOP',
       'remote-project:-@LAPTOP:1',
+      'ws:Videos',
       'remote:2@LAPTOP'
     ])
-    const groups = rows.flatMap((r) => (r.type === 'remote-project-header' ? [r.collapseKey] : []))
+    const groups = rows.flatMap((r) =>
+      r.type === 'remote-project-header' && !r.level ? [r.collapseKey] : []
+    )
     expect(new Set(groups).size).toBe(2)
   })
 
   it('never merges the same project name from two computers, and gives each its own fold key', () => {
     const placement = placed([withFloor('1', 'App'), withFloor('2', 'App', 'tab', 'TABLET')], [])
     const headers = remoteFloorGroupRows(placement, new Set()).flatMap((row) =>
-      row.type === 'remote-project-header' ? [row.collapseKey] : []
+      row.type === 'remote-project-header' && !row.level ? [row.collapseKey] : []
     )
     expect(new Set(headers).size).toBe(2)
     expect(headers.every((key) => key.startsWith('project:'))).toBe(true)

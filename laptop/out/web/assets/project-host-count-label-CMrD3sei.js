@@ -1,1 +1,0 @@
-import{Ki as e}from"./agents-api-CRnR23g-.js";function t(t,n=e){return n(`auto.components.task.project.source.combobox.hostCount`,`{{count}} hosts`,{count:t,defaultValue_one:`{{count}} host`})}export{t};

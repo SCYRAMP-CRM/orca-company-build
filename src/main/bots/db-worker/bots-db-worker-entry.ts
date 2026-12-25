@@ -81,10 +81,14 @@ const STORES: Record<BotsDbStoreName, (path: string) => OpenStore> = {
   // Windows needs the native restricted-file writer, including its synchronous ACL check.
   chatNames: (dir) => ({
     call(op, args) {
-      if (op !== 'state' && op !== 'addresses') {
+      const file = {
+        state: 'orca-chat-names.json',
+        addresses: 'orca-chat-names-addresses.json',
+        account: 'orca-chat-names-account.json'
+      }[op]
+      if (!file) {
         return { found: false }
       }
-      const file = op === 'state' ? 'orca-chat-names.json' : 'orca-chat-names-addresses.json'
       const value = writeSecureFile(join(dir, file), JSON.stringify(args[0], null, 2), {
         ownerOnly: true
       })

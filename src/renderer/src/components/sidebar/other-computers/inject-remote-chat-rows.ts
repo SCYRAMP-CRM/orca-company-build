@@ -3,6 +3,7 @@ import type {
   OtherComputerChat,
   OtherComputerChatPlacement
 } from '../../../../../shared/chat-names/other-computer-chats'
+import { groupByWorkspace } from '../../../../../shared/chat-names/other-computer-tree'
 import type { HostSectionRow } from '../../../../../shared/sidebar-list/hosts/host-section-rows'
 
 /** The project whose group a header row draws, as a name; null for any other kind of header. */
@@ -29,6 +30,34 @@ export function localFloorKeys(rows: readonly HostSectionRow[]): Set<string> {
     }
   }
   return new Set([...identities].flatMap(([key, ids]) => (ids.size === 1 ? [key] : [])))
+}
+
+/** One line per workspace with its chats under it; a folded workspace keeps its line. */
+function workspaceRows(
+  parentKey: string,
+  chats: readonly OtherComputerChat[],
+  collapsedGroups: ReadonlySet<string>
+): HostSectionRow[] {
+  const out: HostSectionRow[] = []
+  for (const workspace of groupByWorkspace(chats)) {
+    const groupKey = `${parentKey}:ws:${workspace.key}`
+    const collapseKey = remoteFloorCollapseKey(groupKey)
+    out.push({
+      type: 'remote-project-header',
+      level: 'workspace',
+      key: `remote-workspace:${groupKey}`,
+      collapseKey,
+      label: workspace.name,
+      computerName: workspace.computerName,
+      count: workspace.chats.length
+    })
+    if (!collapsedGroups.has(collapseKey)) {
+      for (const chat of workspace.chats) {
+        out.push({ type: 'remote-chat', key: `remote:${chat.key}`, chat })
+      }
+    }
+  }
+  return out
 }
 
 /** Puts each project's chats of the other computers at the end of that project's rows, one row per chat.
@@ -64,7 +93,7 @@ export function injectRemoteChatRows(
       !collapsedGroups.has(row.collapseKey ?? row.key)
     ) {
       done.add(key)
-      pending = chats.map((chat) => ({ type: 'remote-chat', key: `remote:${chat.key}`, chat }))
+      pending = workspaceRows(`local:${key}`, chats, collapsedGroups)
     } else if (row.type === 'header' && key && !done.has(key)) {
       // A folded project owns the chats but hides them; a later copy of the same name must not show them.
       done.add(key)
@@ -132,9 +161,7 @@ export function remoteFloorGroupRows(
       count: group.chats.length
     })
     if (!collapsedGroups.has(collapseKey)) {
-      for (const chat of group.chats) {
-        out.push({ type: 'remote-chat', key: `remote:${chat.key}`, chat })
-      }
+      out.push(...workspaceRows(group.key, group.chats, collapsedGroups))
     }
   }
   return out

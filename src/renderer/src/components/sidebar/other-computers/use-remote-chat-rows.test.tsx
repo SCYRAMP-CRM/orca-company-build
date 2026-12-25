@@ -8,9 +8,9 @@ import type { OtherComputerChatsModel } from './use-other-computer-chats'
 const model: { current: OtherComputerChatsModel } = {
   current: { ready: true, connected: true, chats: [], computers: [], saveAddress: vi.fn() }
 }
-const store: { filterRepoIds: string[] } = { filterRepoIds: [] }
-const account: { signIn?: { name: string | null } } = {}
-vi.mock('./chat-names-store', () => ({ useChatNamesStatus: () => account }))
+const store: { filterRepoIds: string[]; sidebarBody?: string } = { filterRepoIds: [] }
+const bots = { enabled: true }
+vi.mock('@/lib/bot-catalog', () => ({ useBotsEnabled: () => bots.enabled }))
 vi.mock('./use-other-computer-chats', () => ({ useOtherComputerChats: () => model.current }))
 vi.mock('@/app-shell/platform/web-client-location', () => ({ isWebClientLocation: () => true }))
 vi.mock('@/store/index', () => ({
@@ -49,11 +49,13 @@ const shape = (rows: readonly HostSectionRow[]): string[] =>
   rows.map((row) =>
     row.type === 'remote-chat'
       ? `remote:${row.chat.chatId}`
-      : row.type === 'remote-project-header'
-        ? `group:${row.label ?? '-'}@${row.computerName}`
-        : row.type === 'item'
-          ? `item:${row.rowKey}`
-          : `${row.type}:${row.key}`
+      : row.type === 'remote-project-header' && row.level === 'workspace'
+        ? `ws:${row.label}`
+        : row.type === 'remote-project-header'
+          ? `group:${row.label ?? '-'}@${row.computerName}`
+          : row.type === 'item'
+            ? `item:${row.rowKey}`
+            : `${row.type}:${row.key}`
   )
 
 const rows = [header('a', 'App'), item('a1')]
@@ -63,7 +65,8 @@ beforeEach(() => {
   window.localStorage.clear()
   resetChatListViewForTest()
   store.filterRepoIds = []
-  delete account.signIn
+  delete store.sidebarBody
+  bots.enabled = true
   model.current = { ready: true, connected: true, chats, computers: [], saveAddress: vi.fn() }
 })
 
@@ -72,10 +75,13 @@ it('puts a thread inside its project and every other thread in a group of its ow
   expect(shape(result.current)).toEqual([
     'header:a',
     'item:a1',
+    'ws:ws',
     'remote:1',
     'group:Only Laptop@LAP',
+    'ws:ws',
     'remote:2',
     'group:-@LAP',
+    'ws:ws',
     'remote:3'
   ])
 })
@@ -83,7 +89,7 @@ it('puts a thread inside its project and every other thread in a group of its ow
 it('keeps the threads inside the projects a project filter leaves, and drops the groups that are no project', () => {
   store.filterRepoIds = ['a']
   const { result } = renderHook(() => useRowsWithRemoteChats(rows, 'repo', new Set()))
-  expect(shape(result.current)).toEqual(['header:a', 'item:a1', 'remote:1'])
+  expect(shape(result.current)).toEqual(['header:a', 'item:a1', 'ws:ws', 'remote:1'])
 })
 
 it('puts every thread in groups when the list is not grouped by project', () => {
@@ -114,9 +120,14 @@ it('does not put threads in either of two different projects that share a name',
   expect(shape(result.current)).toContain('group:App@LAP')
 })
 
-it('adds nothing for an Orca with its own CRM sign-in, which lists them below the list instead', () => {
-  account.signIn = { name: 'Made Up' }
-  expect(renderHook(() => useRowsWithRemoteChats(rows, 'repo', new Set())).result.current).toBe(
-    rows
-  )
+it('leaves agent chats to the Agents tab, and keeps them as a Bots project where there is none', () => {
+  model.current = { ...model.current, chats: [chat('1', 'App'), chat('2', 'Bots')] }
+  const shown = () =>
+    shape(renderHook(() => useRowsWithRemoteChats(rows, 'repo', new Set())).result.current)
+  expect(shown()).toEqual(['header:a', 'item:a1', 'ws:ws', 'remote:1'])
+  bots.enabled = false
+  expect(shown()).toContain('group:Bots@LAP')
+  bots.enabled = true
+  store.sidebarBody = 'agents'
+  expect(shown()).toContain('group:Bots@LAP')
 })

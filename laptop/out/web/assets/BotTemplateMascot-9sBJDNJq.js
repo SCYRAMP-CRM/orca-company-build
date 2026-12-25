@@ -1,1 +1,0 @@
-import{Co as e,zo as t}from"./agents-api-CRnR23g-.js";import{bO as n,bx as r}from"./App-Bz1WJzQk.js";var i=t(),a=e();function o(e){let t=(0,i.c)(3),{template:o,className:s}=e,c=s===void 0?`size-8 rounded-lg`:s,l=n[o.mascot],u;return t[0]!==c||t[1]!==l?(u=(0,a.jsx)(r,{src:l,fallback:``,className:c}),t[0]=c,t[1]=l,t[2]=u):u=t[2],u}export{o as t};

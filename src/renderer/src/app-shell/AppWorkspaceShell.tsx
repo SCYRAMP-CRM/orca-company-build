@@ -1,3 +1,4 @@
+import { RemoteChatNotice } from '@/components/sidebar/other-computers/RemoteChatNotice'
 import { memo, Suspense, useCallback, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
@@ -320,6 +321,7 @@ export function AppWorkspaceShell(props: {
                       : 'relative isolate flex flex-1 min-w-0 min-h-0 flex-col'
                   }
                 >
+                  <RemoteChatNotice />
                   {layout.shouldMountTerminalWorkbench ? (
                     <TerminalWorkbenchContainer isVisible={layout.terminalWorkbenchVisible}>
                       <Suspense fallback={null}>

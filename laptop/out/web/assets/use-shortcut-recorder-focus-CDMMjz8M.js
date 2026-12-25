@@ -1,1 +1,0 @@
-import{i as e}from"./rolldown-runtime-9C0vUP4u.js";import{Bo as t,zo as n}from"./agents-api-CRnR23g-.js";var r=n(),i=e(t());function a(e){let t=(0,r.c)(3),n,a;t[0]===e?(n=t[1],a=t[2]):(n=()=>(window.api.ui.setShortcutRecorderFocused(e),o),a=[e],t[0]=e,t[1]=n,t[2]=a),(0,i.useEffect)(n,a)}function o(){return window.api.ui.setShortcutRecorderFocused(!1)}export{a as t};

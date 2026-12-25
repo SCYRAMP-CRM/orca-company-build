@@ -24,7 +24,7 @@ export function renderRemoteChatVirtualRow(args: {
       className="absolute left-0 right-0 top-0 px-1"
       style={{ transform: getVirtualRowTransform(args.vItem.start) }}
     >
-      <OtherComputerChatRow chat={args.row.chat} inProject />
+      <OtherComputerChatRow chat={args.row.chat} inProject nested />
     </div>
   )
 }

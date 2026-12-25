@@ -1,1 +1,0 @@
-import{Akt as e}from"./web-index-HnmlaLP0.js";import{Ki as t}from"./agents-api-CRnR23g-.js";function n(n){if(e(n))return t(`auto.lib.clipboardWriteFailure.tooLarge`,`The text is too large to copy.`)}export{n as t};

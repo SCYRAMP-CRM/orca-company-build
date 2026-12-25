@@ -41,11 +41,14 @@ Updating needs a clean checkout on the `main` branch: do not edit files inside t
 
 ## See your other computer's chats
 
-On the Orca screen, sign in with your CRM account in the sidebar, under the Floor list. It lists the chats that your other computers keep in the CRM, grouped by computer and Floor, and keeps the list up to date.
+On the Orca screen, sign in with your CRM account at the foot of the sidebar. The chats that your other computers keep in the CRM then appear in the usual lists: each agent with its chats under **Agents**, and each Floor with its workspaces and chats under **Floors**. The **Devices** choice above Floors shows each computer on its own. Every chat says which computer it is on. This PC also sends its own chat and Floor names to your account, so your other computers list them too.
 
-- Signing in only reads the list. Nothing from this PC is sent.
+- Sent: this PC's name and, for each chat, its name, workspace name, Floor name and last-active time. Chat text is never sent.
+- Nothing is sent before you sign in. Sending stops when you sign out or Orca Company restarts.
 - Your password is not saved. The sign-in is kept in memory until Orca Company restarts; then sign in again.
+- Your names are listed only for your own account. If a second CRM account signs in on this PC, it can read its own list, and nothing is sent from this PC for it.
 - To open a chat, press **Address** next to its computer and enter the address where that computer's Orca opens in a browser on this PC. It is stored on this PC only.
+- A chat whose computer does not answer at that address says it cannot be used until Headscale is on.
 
 ## Where your data is
 

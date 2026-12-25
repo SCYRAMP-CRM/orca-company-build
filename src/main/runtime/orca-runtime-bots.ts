@@ -214,7 +214,11 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
 
   /** The runtime's one bots DB worker: every bot store's SQL runs in it, off this thread. */
   private readonly botsDb = this.createBotsDbWorkerClient()
-  async persistChatNames(dir: string, op: 'state' | 'addresses', value: unknown): Promise<void> {
+  async persistChatNames(
+    dir: string,
+    op: 'state' | 'addresses' | 'account',
+    value: unknown
+  ): Promise<void> {
     await this.botsDb.call('chatNames', dir, op, [value])
   }
 

@@ -1,1 +1,0 @@
-import{SAt as e,xv as t}from"./web-index-HnmlaLP0.js";function n(e){t.getState().openModal(`agent-cli-update-failed`,e)}function r(e){return typeof e==`function`}function i(t){let{hostKey:n,agent:i,tryAgain:a}=t;return typeof n==`string`&&typeof i==`string`&&e(i)&&r(a)?{hostKey:n,agent:i,tryAgain:a}:null}export{i as n,n as t};

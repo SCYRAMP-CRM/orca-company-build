@@ -34,7 +34,7 @@ export function filterFloorRows(rows: HostSectionRow[], term: string): HostSecti
       host = row
       path.length = 0
       floorMatches = undefined
-    } else if (row.type === 'remote-project-header') {
+    } else if (row.type === 'remote-project-header' && row.level !== 'workspace') {
       // Web appends remote-only projects after all local host sections.
       host = undefined
       path.length = 0

@@ -4,6 +4,7 @@ import {
   type OtherComputerChatState,
   type OtherComputerGroup
 } from './other-computer-chats'
+import { groupByWorkspace, type OtherComputerWorkspace } from './other-computer-tree'
 
 /** The two ways the left-hand chat list can be arranged. Same chats either way. */
 export type ChatListView = 'projects' | 'devices'
@@ -22,6 +23,8 @@ export type DeviceFloor = {
   /** The name as the newest thread spells it; null when the computer sent no project name. */
   projectName: string | null
   chats: OtherComputerChat[]
+  /** The same chats by workspace, the workspace with the newest chat first. */
+  workspaces: OtherComputerWorkspace[]
   lastActiveAt: string | null
 }
 
@@ -108,6 +111,7 @@ export function groupChatsByDevice(args: {
         key: key === NO_PROJECT_KEY ? 'no-project' : key,
         projectName: key === NO_PROJECT_KEY ? null : (chat.projectName?.trim() ?? null),
         chats: [],
+        workspaces: [],
         lastActiveAt: null
       }
       floors.set(key, floor)
@@ -121,6 +125,7 @@ export function groupChatsByDevice(args: {
   for (const section of sections.values()) {
     for (const floor of section.projects) {
       floor.chats.sort(byNewest)
+      floor.workspaces = groupByWorkspace(floor.chats)
       floor.lastActiveAt = floor.chats[0]?.lastActiveAt ?? null
       // The spelling of the newest thread names the group.
       if (floor.projectName !== null) {

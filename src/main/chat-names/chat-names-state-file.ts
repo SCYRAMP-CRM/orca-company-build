@@ -33,7 +33,7 @@ export async function readChatNamesState(userDataPath: string): Promise<ChatName
 
 export type ChatNamesWrite = (
   dir: string,
-  op: 'state' | 'addresses',
+  op: 'state' | 'addresses' | 'account',
   value: unknown
 ) => Promise<void>
 export async function writeChatNamesState(
@@ -46,4 +46,26 @@ export async function writeChatNamesState(
 
 export async function removeChatNamesState(userDataPath: string): Promise<void> {
   await rm(statePath(userDataPath), { force: true })
+}
+
+const accountPath = (userDataPath: string): string =>
+  join(userDataPath, 'orca-chat-names-account.json')
+
+/** The account this computer's names were first sent to by sign-in, as a hash; null before any. A
+ *  file that cannot be read throws, so that nothing is sent on a guess. */
+export async function readSendingAccount(userDataPath: string): Promise<string | null> {
+  let text: string
+  try {
+    text = await readFile(accountPath(userDataPath), 'utf8')
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return null
+    }
+    throw error
+  }
+  const { accountKey } = JSON.parse(text) as { accountKey?: unknown }
+  if (typeof accountKey !== 'string' || !accountKey) {
+    throw new Error('orca-chat-names-account.json names no account')
+  }
+  return accountKey
 }

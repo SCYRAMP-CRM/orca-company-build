@@ -283,7 +283,9 @@ const WorktreeList = React.memo(function WorktreeList({
     )
   }
   // Clear Filters must outrank empty project headers when filtering hides every workspace.
-  if ((!directoryTerm && rowModel.rows.length === 0) || filtersHideAllRows) {
+  // Other computers' rows alone still make a list.
+  const onlyHere = combined.length === rowModel.sectionRows.length
+  if ((!directoryTerm && rowModel.rows.length === 0 && onlyHere) || filtersHideAllRows) {
     return <SidebarWorktreeListEmptyState hasFilters={hasFilters} onClearFilters={clearFilters} />
   }
 

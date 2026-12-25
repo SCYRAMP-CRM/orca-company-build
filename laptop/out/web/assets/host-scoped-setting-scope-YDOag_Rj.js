@@ -1,1 +1,0 @@
-import"./agents-api-CRnR23g-.js";var e=`client-default`;function t(t,n){let r=[{scope:e,label:n}];for(let e of t)e.id!==`local`&&r.push({scope:e.id,label:e.label});return r}function n(t){return t!==e}export{t as n,n as r,e as t};

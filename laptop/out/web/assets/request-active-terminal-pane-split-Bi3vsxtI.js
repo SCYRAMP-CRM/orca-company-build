@@ -1,1 +1,0 @@
-import{o as e}from"./terminal-ChYeOV9o.js";function t(t){window.dispatchEvent(new CustomEvent(e,{detail:t}))}export{t};

@@ -67,7 +67,38 @@ export function CrmAccount({ status }: { status: ChatNamesStatus }): React.JSX.E
         : name && status.problem === 'not-set-up'
           ? t('web.chatNames.notSetUp', 'The CRM does not keep chat names yet.')
           : null
-  const alert = failure ? failures[failure] : problem
+  const sending = status.signIn?.sending
+  const sends = {
+    'this-account': t(
+      'web.chatNames.signedInSends',
+      'This computer sends its chat and Floor names to this account. Chat text is never sent.'
+    ),
+    'by-code': t(
+      'web.chatNames.signedInByCode',
+      'This computer is linked by a code and keeps sending its names to the account that made the code.'
+    ),
+    'other-account': t(
+      'web.chatNames.signedInOtherAccount',
+      'This computer sends for another CRM account, so nothing is sent from it for yours.'
+    )
+  }
+  const sendProblem =
+    name && sending === 'this-account'
+      ? status.problem === 'disconnected'
+        ? t(
+            'web.chatNames.signedInRemoved',
+            'The CRM no longer takes names from this computer. Sign out and sign in to send again.'
+          )
+        : status.problem === 'too-many-computers'
+          ? t(
+              'web.chatNames.signedInTooMany',
+              'This account has too many connected computers, so this one is not sending.'
+            )
+          : status.problem === 'refused'
+            ? t('web.chatNames.refused', 'The CRM refused the list from this computer.')
+            : null
+      : null
+  const alert = failure ? failures[failure] : (problem ?? sendProblem)
 
   return (
     <div
@@ -80,21 +111,26 @@ export function CrmAccount({ status }: { status: ChatNamesStatus }): React.JSX.E
         </p>
       ) : null}
       {name ? (
-        <div className="flex items-center gap-2">
-          <p className="min-w-0 flex-1">
-            {t('web.chatNames.signedInAs', 'Signed in to the CRM as {{name}}.', { name })}{' '}
-            <span className="text-worktree-sidebar-foreground/60">
-              {status.lastSentAt
-                ? t('web.chatNames.asOf', 'List as of {{when}}.', {
-                    when: new Date(status.lastSentAt).toLocaleTimeString()
-                  })
-                : t('web.chatNames.notReadYet', 'Not read yet.')}
-            </span>
-          </p>
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => void signOut()}>
-            {t('web.chatNames.signOut', 'Sign out')}
-          </Button>
-        </div>
+        <>
+          <div className="flex items-center gap-2">
+            <p className="min-w-0 flex-1">
+              {t('web.chatNames.signedInAs', 'Signed in to the CRM as {{name}}.', { name })}{' '}
+              <span className="text-worktree-sidebar-foreground/60">
+                {status.lastSentAt
+                  ? t('web.chatNames.asOf', 'List as of {{when}}.', {
+                      when: new Date(status.lastSentAt).toLocaleTimeString()
+                    })
+                  : t('web.chatNames.notReadYet', 'Not read yet.')}
+              </span>
+            </p>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void signOut()}>
+              {t('web.chatNames.signOut', 'Sign out')}
+            </Button>
+          </div>
+          {sending ? (
+            <p className="text-[11px] text-worktree-sidebar-foreground/60">{sends[sending]}</p>
+          ) : null}
+        </>
       ) : (
         <form
           aria-label={t('web.chatNames.signInTitle', 'Sign in with your CRM account')}
@@ -135,7 +171,7 @@ export function CrmAccount({ status }: { status: ChatNamesStatus }): React.JSX.E
           <p className="text-[11px] text-worktree-sidebar-foreground/60">
             {t(
               'web.chatNames.signInKept',
-              'Your password is not saved. The sign-in is kept until Orca on this computer restarts.'
+              'Your password is not saved. This computer then sends its chat and Floor names, never chat text, until you sign out or Orca restarts.'
             )}
           </p>
         </form>

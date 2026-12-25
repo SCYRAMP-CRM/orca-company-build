@@ -151,6 +151,8 @@ export type RemoteComputerChatRow = {
  *  this computer behind it, so it carries no project menu and cannot be dragged. */
 export type RemoteFloorHeaderRow = {
   type: 'remote-project-header'
+  /** Set on the line of one workspace, which sits under a project or another computer's Floor. */
+  level?: 'workspace'
   key: string
   collapseKey: string
   /** The project name the computer sent; null for threads that came with none. */

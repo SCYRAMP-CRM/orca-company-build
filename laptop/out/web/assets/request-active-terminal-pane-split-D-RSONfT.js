@@ -1,0 +1,1 @@
+import{o as e}from"./terminal--TshuXd4.js";function t(t){window.dispatchEvent(new CustomEvent(e,{detail:t}))}export{t};

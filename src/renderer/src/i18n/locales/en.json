@@ -35320,7 +35320,12 @@
       "notReadYet": "Not read yet.",
       "signOut": "Sign out",
       "signInTitle": "Sign in with your CRM account",
-      "signInKept": "Your password is not saved. The sign-in is kept until Orca on this computer restarts.",
+      "signInKept": "Your password is not saved. This computer then sends its chat and Floor names, never chat text, until you sign out or Orca restarts.",
+      "signedInSends": "This computer sends its chat and Floor names to this account. Chat text is never sent.",
+      "signedInByCode": "This computer is linked by a code and keeps sending its names to the account that made the code.",
+      "signedInOtherAccount": "This computer sends for another CRM account, so nothing is sent from it for yours.",
+      "signedInRemoved": "The CRM no longer takes names from this computer. Sign out and sign in to send again.",
+      "signedInTooMany": "This account has too many connected computers, so this one is not sending.",
       "username": "CRM username or email",
       "password": "CRM password",
       "signIn": "Sign in",
@@ -35382,7 +35387,8 @@
       "none": "No chats from other computers yet. Connect another computer with a code.",
       "manage": "Connect or disconnect a computer",
       "chatNotHere": "That chat is not open on this computer. Pick it from the list.",
-      "addressPlaceholder": "https://name.tailnet.ts.net:16788"
+      "addressPlaceholder": "https://name.tailnet.ts.net:16788",
+      "signInBelow": "Sign in below to see your other computers."
     },
     "accessFixture": {
       "orcaScreen": "Orca screen (fixture): terminals, workspaces, host lists.",
@@ -35402,6 +35408,15 @@
       "checking": "Checking access and web previews...",
       "empty": "No eligible web previews are running on this computer.",
       "return": "Return to Orca"
+    },
+    "remoteChat": {
+      "noAddress": "No address is saved for {{computer}}. Save it under your sign-in at the foot of the sidebar.",
+      "checking": "Checking whether {{computer}} answers.",
+      "noAnswer": "{{computer}} does not answer at its saved address.",
+      "where": "{{workspace}} on {{computer}}",
+      "open": "Open on {{computer}}",
+      "needsHeadscale": "This chat is on {{computer}}. It cannot be used until Headscale is on.",
+      "close": "Close"
     }
   },
   "phoneLayout": {

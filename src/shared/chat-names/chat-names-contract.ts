@@ -27,6 +27,8 @@ export type ChatNamesProblem =
   | 'disconnected'
   | 'other-computer'
   | 'refused'
+  /** The account already has as many connected computers as the CRM allows. */
+  | 'too-many-computers'
   /** The CRM ended this Orca's own sign-in; sign in again. */
   | 'signed-out'
 
@@ -44,8 +46,12 @@ export type ChatNamesStatus = {
   addresses: Record<string, string>
   /** Present when this Orca can sign in to the CRM itself; `name` is null while signed out. Never the
    *  password or the session. */
-  signIn?: { name: string | null }
+  signIn?: { name: string | null; sending?: ChatNamesSignedInSending }
 }
+
+/** What a signed-in computer sends: its own names to this account; nothing of its own because a code
+ *  connection already sends; or nothing because it sends for another account. */
+export type ChatNamesSignedInSending = 'this-account' | 'by-code' | 'other-account'
 
 export type ChatNamesSignInFailure = 'wrong' | 'not-allowed' | 'too-many' | 'offline'
 

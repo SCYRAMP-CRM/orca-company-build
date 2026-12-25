@@ -218,9 +218,9 @@ describe('a paired device gets the privileged shell only on an explicit orcaScre
     fireEvent.keyDown(window, { key: 'Escape' })
     fireEvent.click(screen.getByRole('button', { name: /Search pages/ }))
     const labels = (await screen.findAllByRole('option')).map((o) => o.textContent?.split('\n')[0])
-    // Six routes (Dev's CRM and Features pages among them) plus the Notes action.
-    expect(labels).toHaveLength(7)
-    for (const expected of ['Home', 'Orca', 'CRM', 'Features', 'All chats', 'Agents', 'Notes']) {
+    // Five routes (Dev's CRM and Features pages among them) plus the Notes action.
+    expect(labels).toHaveLength(6)
+    for (const expected of ['Home', 'Orca', 'CRM', 'Features', 'Agents', 'Notes']) {
       expect(labels, expected).toContainEqual(expect.stringMatching(new RegExp(`^${expected}`)))
     }
   })

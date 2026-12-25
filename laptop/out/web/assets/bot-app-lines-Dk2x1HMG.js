@@ -1,0 +1,1 @@
+import{P as e}from"./delete-agent-history-search-ACLbBa3F.js";function t(e,t){return t(`bots.apps.line.${e.id}`,e.line)}function n(e,t){return t(`bots.apps.composioLine.${e.slug}`,e.line)}function r(t,r,i){let a=e.find(e=>e.slug===t);return a?n(a,i):r}export{n,r,t};

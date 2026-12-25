@@ -11,6 +11,8 @@ let snapshot: ChatNamesSnapshot | null = null
 let stopRefresh: (() => void) | null = null
 let inflight: Promise<void> | null = null
 const listeners = new Set<() => void>()
+// Why: a read that was on its way must not undo the answer of a button pressed after it.
+let turn = 0
 
 function publish(next: ChatNamesStatus): void {
   snapshot = { ...next, observedAt: Date.now() }
@@ -22,8 +24,13 @@ function publish(next: ChatNamesStatus): void {
 /** One look at this server's chat names (its copy of the CRM list). A server that cannot answer, such
  *  as an older build, leaves what is shown as it was. */
 export function refreshChatNames(): Promise<void> {
+  const mine = turn
   inflight ??= readChatNames()
-    .then(publish)
+    .then((next) => {
+      if (mine === turn) {
+        publish(next)
+      }
+    })
     .catch(() => {})
     .finally(() => {
       inflight = null
@@ -33,6 +40,7 @@ export function refreshChatNames(): Promise<void> {
 
 /** After a change this page made, so what is shown follows at once. */
 export function applyChatNamesStatus(next: ChatNamesStatus): void {
+  turn += 1
   publish(next)
 }
 

@@ -1,1 +1,0 @@
-import{Sv as e}from"./web-index-COL4wstJ.js";function t(){return{jiraIssueKeyCasing:e.getState().settings?.jiraIssueKeyCasing}}export{t};

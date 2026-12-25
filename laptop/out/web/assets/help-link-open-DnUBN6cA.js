@@ -1,0 +1,1 @@
+import{Cv as e,xv as t}from"./web-index-HnmlaLP0.js";function n(n,r={}){e(n,t.getState().activeView===`settings`?{...r,destination:`system`}:r)}export{n as t};

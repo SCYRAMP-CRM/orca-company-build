@@ -1,0 +1,1 @@
+import{t as e}from"./native-chat-composer-glow-CHhvz2TL.js";import{xv as t}from"./web-index-HnmlaLP0.js";function n(e){return`bot-up-next:${e}`}function r(r){let{setRightSidebarTab:i,setRightSidebarOpen:a}=t.getState();i(`bot-activity`),a(!0),e(n(r))}export{r as n,n as t};

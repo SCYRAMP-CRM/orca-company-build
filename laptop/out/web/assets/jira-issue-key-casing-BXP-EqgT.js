@@ -1,0 +1,1 @@
+import{xv as e}from"./web-index-HnmlaLP0.js";function t(){return{jiraIssueKeyCasing:e.getState().settings?.jiraIssueKeyCasing}}export{t};

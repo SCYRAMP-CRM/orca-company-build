@@ -10,6 +10,7 @@ import {
   remoteFloorGroupRows
 } from './inject-remote-chat-rows'
 import { useChatListView } from './chat-list-view-store'
+import { useChatNamesStatus } from './chat-names-store'
 import { useOtherComputerChats } from './use-other-computer-chats'
 
 const NO_PROJECTS: ReadonlySet<string> = new Set()
@@ -26,8 +27,11 @@ export function useRowsWithRemoteChats(
 ): HostSectionRow[] {
   const model = useOtherComputerChats()
   const view = useChatListView()
+  // With its own CRM sign-in the other computers have their own block below the list instead.
+  const account = useChatNamesStatus()?.signIn
   const filterRepoIds = useAppStore((s) => s.filterRepoIds)
-  const enabled = isWebClientLocation() && view === 'projects' && model.ready && model.connected
+  const enabled =
+    isWebClientLocation() && view === 'projects' && model.ready && model.connected && !account
   // Only a list grouped by project has project groups to sit inside.
   const floors = useMemo(
     () => (enabled && groupBy === 'repo' ? localFloorKeys(rows) : NO_PROJECTS),

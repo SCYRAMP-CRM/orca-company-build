@@ -1,0 +1,1 @@
+import{Okt as e}from"./web-index-HnmlaLP0.js";var t=2048;function n(n,r=t){return e(n,r)}function r(e){return n(e)?null:e}export{n,r as t};

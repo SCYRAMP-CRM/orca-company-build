@@ -27,6 +27,8 @@ export type ChatNamesProblem =
   | 'disconnected'
   | 'other-computer'
   | 'refused'
+  /** The CRM ended this Orca's own sign-in; sign in again. */
+  | 'signed-out'
 
 export type ChatNamesStatus = {
   connected: boolean
@@ -40,4 +42,14 @@ export type ChatNamesStatus = {
   chats: ListedChatName[]
   /** Where each other computer's Orca opens, by computer id. Kept on this computer only. */
   addresses: Record<string, string>
+  /** Present when this Orca can sign in to the CRM itself; `name` is null while signed out. Never the
+   *  password or the session. */
+  signIn?: { name: string | null }
+}
+
+export type ChatNamesSignInFailure = 'wrong' | 'not-allowed' | 'too-many' | 'offline'
+
+export type ChatNamesSignInAnswer = {
+  failure: ChatNamesSignInFailure | null
+  status: ChatNamesStatus
 }

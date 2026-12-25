@@ -15,12 +15,12 @@ import { matchesDirectoryName } from '../directory/filter-lists'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { webRouteUrl } from '@/web/routes/web-route'
 import {
   groupChatsByDevice,
   type ChatListView,
   type DeviceSection
 } from '../../../../../shared/chat-names/devices-view'
+import { CrmAccount } from './CrmAccount'
 import { OtherComputerChatRow } from './OtherComputerChatRow'
 import { AddressEditor } from './ComputerAddressEditor'
 import { useChatNamesStatus, useThisComputerName } from './chat-names-store'
@@ -258,6 +258,11 @@ function DeviceBlock({
           {section.chatCount}
         </span>
       </div>
+      {collapsed || section.address ? null : (
+        <p className="px-3 pb-1 text-[11px] text-worktree-sidebar-foreground/60">
+          {t('web.chatNames.saveAddressHint', 'To open these chats, save its address.')}
+        </p>
+      )}
       {collapsed ? null : section.chatCount === 0 ? (
         <p className="px-3 pb-1 text-[12px] text-worktree-sidebar-foreground/70">
           {t('web.chatListView.noThreads', 'No threads from this computer yet.')}
@@ -295,6 +300,7 @@ export function OtherDevices({
   const t = useTranslate()
   const model = useOtherComputerChats()
   const status = useChatNamesStatus()
+  const account = status?.signIn
   const thisName = useThisComputerName()
   const sections = useMemo(
     () =>
@@ -315,35 +321,43 @@ export function OtherDevices({
     <section
       data-other-devices=""
       aria-label={t('web.chatListView.otherDevices', 'Other devices')}
-      className="worktree-sidebar-scrollbar flex max-h-[45%] shrink-0 flex-col overflow-y-auto border-t border-worktree-sidebar-border"
+      className={cn(
+        'worktree-sidebar-scrollbar flex shrink-0 flex-col overflow-y-auto border-t border-worktree-sidebar-border',
+        account ? 'max-h-[60%]' : 'max-h-[45%]'
+      )}
     >
+      {account && status ? <CrmAccount status={status} /> : null}
       {!model.connected ? (
-        <p className="px-3 py-2 text-[12px] text-worktree-sidebar-foreground/70">
-          {t(
-            'web.otherComputers.notConnected',
-            'Connect this computer to see the chats of your other computers here.'
-          )}
-        </p>
+        account ? null : (
+          <p className="px-3 py-2 text-[12px] text-worktree-sidebar-foreground/70">
+            {t(
+              'web.otherComputers.notConnected',
+              'Connect this computer to see the chats of your other computers here.'
+            )}
+          </p>
+        )
       ) : sections.length === 0 ? (
         <p className="px-3 py-2 text-[12px] text-worktree-sidebar-foreground/70">
-          {t(
-            'web.otherComputers.none',
-            'No chats from other computers yet. Connect another computer with a code.'
-          )}
+          {account
+            ? t('web.otherComputers.noneSignedIn', 'No chats from other computers yet.')
+            : t(
+                'web.otherComputers.none',
+                'No chats from other computers yet. Connect another computer with a code.'
+              )}
         </p>
       ) : (
         sections.map((section) => (
           <DeviceBlock key={section.deviceId} section={section} saveAddress={model.saveAddress} />
         ))
       )}
-      <a
-        href={webRouteUrl(window.location.pathname, 'chats')}
-        className="block min-h-10 px-3 py-2.5 pointer-coarse:min-h-11 text-[12px] underline-offset-2 hover:underline"
-      >
-        {t('web.otherComputers.manage', 'Connect or disconnect a computer')}
-      </a>
     </section>
   )
+}
+
+/** At the foot of the sidebar, whichever list is showing: only an Orca with its own CRM sign-in has
+ *  this, because it has nowhere else to sign in. */
+export function CrmSidebarBlock(): React.JSX.Element | null {
+  return useChatNamesStatus()?.signIn ? <OtherDevices /> : null
 }
 
 /** Below the project list: the other devices, in the Devices view only. */
@@ -353,5 +367,7 @@ export function ChatListViewTail({
   directoryTerm?: string
 } = {}): React.JSX.Element | null {
   const view = useChatListView()
-  return view === 'devices' ? <OtherDevices directoryTerm={directoryTerm} /> : null
+  // With a CRM sign-in they are in the block at the foot of the sidebar instead.
+  const account = useChatNamesStatus()?.signIn
+  return view === 'devices' && !account ? <OtherDevices directoryTerm={directoryTerm} /> : null
 }

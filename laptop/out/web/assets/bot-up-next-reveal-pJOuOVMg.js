@@ -1,1 +1,0 @@
-import{t as e}from"./native-chat-composer-glow-C05cLS1B.js";import{Sv as t}from"./web-index-COL4wstJ.js";function n(e){return`bot-up-next:${e}`}function r(r){let{setRightSidebarTab:i,setRightSidebarOpen:a}=t.getState();i(`bot-activity`),a(!0),e(n(r))}export{r as n,n as t};

@@ -39,7 +39,6 @@ import { crmBrowserGateEnabled } from './crm-profile-store'
 import { matchesWebDevDestination, type WebRoute } from './web-route'
 
 const WebFeaturePage = lazyWithRetry(() => import('./WebFeaturePage'))
-const WebChatNames = lazyWithRetry(() => import('./WebChatNames'))
 const WebWhatsApp = lazyWithRetry(() => import('./WebWhatsApp'))
 const WebAgents = lazyWithRetry(() => import('./WebAgents'))
 const WebNotes = lazyWithRetry(() => import('./WebNotes').then((m) => ({ default: m.WebNotes })))
@@ -48,7 +47,7 @@ export function WebRouteShell({ orca }: { orca: React.ReactNode }): React.JSX.El
   const t = useTranslate()
   const { route: requestedRoute, navigate: navigateTo } = useWebRoute()
   // What the server said this device may do. A paired device gets the privileged shell (Build update, Notes, CRM,
-  // Home, All chats, the Orca screen, every link and shortcut to them) only once `agents.access.get` has explicitly
+  // Home, the Orca screen, every link and shortcut to them) only once `agents.access.get` has explicitly
   // said so; until then, and on every way it can end (member, revoked, not set up, denied, error, malformed), it gets
   // Agents alone. Not yet paired = nothing host-bound exists to protect, so the pairing screen is left as it is.
   const identity = usePairedIdentity()
@@ -187,12 +186,6 @@ export function WebRouteShell({ orca }: { orca: React.ReactNode }): React.JSX.El
         return (
           <Suspense fallback={null}>
             <WebFeaturePage navigate={navigate} />
-          </Suspense>
-        )
-      case 'chats':
-        return (
-          <Suspense fallback={null}>
-            <WebChatNames />
           </Suspense>
         )
       case 'whatsapp':

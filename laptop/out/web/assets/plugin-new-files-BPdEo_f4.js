@@ -1,1 +1,0 @@
-import{fh as e,hh as t,mh as n,ph as r}from"./App-D9nLJZk3.js";function i(t){return t.filter(r).flatMap(r=>(r.newFiles??[]).map(i=>n(r,i,e(t))))}var a=e=>window.api?.plugins?.readNewFileTemplate?i(e):[];function o(){return t(a)}export{o as n,i as t};

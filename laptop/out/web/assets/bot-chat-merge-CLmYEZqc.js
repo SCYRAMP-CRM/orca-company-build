@@ -1,1 +1,0 @@
-import{Sv as e}from"./web-index-COL4wstJ.js";function t(e,t){let n=t.agentChat;return t.closed||t.run||t.homeOf||!n||n.instanceId!==e.id||n.chatId!==t.chatId?null:n.role===`home`&&!n.floorId||n.role===`lead`&&n.floorId?n:null}function n(t){let{id:n,hostId:r,name:i}=t.bot;e.getState().openModal(`bot-chat-merge`,{request:{...t,bot:{id:n,hostId:r,name:i}}})}export{n,t};

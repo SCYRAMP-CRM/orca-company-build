@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { chatNamesCrmUrl } from '../../../../chat-names/chat-names-crm'
+import { crmNotesUrl } from '../../../../chat-names/chat-names-crm'
 import {
   NOTES_RELAY_PREFIX,
   SESSION_COOKIE,
@@ -38,7 +38,7 @@ export { NOTES_RELAY_PREFIX, crmNotesRelayConfigured } from './crm-notes-relay-p
 export function createCrmNotesRelay(options: CrmNotesRelayOptions): CrmNotesRelay {
   const crmFetch = options.crmFetch ?? fetch
   const now = options.now ?? Date.now
-  const crmOrigin = options.crmOrigin ?? chatNamesCrmUrl()
+  const crmOrigin = options.crmOrigin ?? crmNotesUrl()
   const limiter = new AttemptLimiter(now)
   let inFlight = 0
 

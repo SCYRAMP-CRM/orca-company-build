@@ -39,6 +39,14 @@ git pull --ff-only
 
 Updating needs a clean checkout on the `main` branch: do not edit files inside this folder.
 
+## See your other computer's chats
+
+On the Orca screen, sign in with your CRM account in the sidebar, under the Floor list. It lists the chats that your other computers keep in the CRM, grouped by computer and Floor, and keeps the list up to date.
+
+- Signing in only reads the list. Nothing from this PC is sent.
+- Your password is not saved. The sign-in is kept in memory until Orca Company restarts; then sign in again.
+- To open a chat, press **Address** next to its computer and enter the address where that computer's Orca opens in a browser on this PC. It is stored on this PC only.
+
 ## Where your data is
 
 - Orca Company's own data: `%LOCALAPPDATA%\OrcaCompanyLaptop\`.

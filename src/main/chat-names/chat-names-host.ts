@@ -4,6 +4,7 @@ import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { createChatOrcaSessionIdResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { ChatNamesService } from './chat-names-service'
+import { ChatNamesSignIn } from './chat-names-sign-in'
 import { chatNameSnapshot } from './chat-names-snapshot'
 
 const services = new WeakMap<OrcaRuntimeService, ChatNamesService>()
@@ -75,7 +76,10 @@ export function chatNamesServiceFor(runtime: OrcaRuntimeService): ChatNamesServi
     service = new ChatNamesService(
       getAppEnvironment().getPath('userData'),
       () => readChatNames(runtime),
-      (dir, op, value) => runtime.persistChatNames(dir, op, value)
+      (dir, op, value) => runtime.persistChatNames(dir, op, value),
+      undefined,
+      undefined,
+      new ChatNamesSignIn()
     )
     services.set(runtime, service)
   }

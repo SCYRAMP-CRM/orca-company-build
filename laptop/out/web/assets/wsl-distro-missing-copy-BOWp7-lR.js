@@ -1,5 +1,0 @@
-import{Ki as e}from"./agents-api-BPuzWF1m.js";import{Rt as t,VV as n}from"./web-index-COL4wstJ.js";import{n as r,t as i}from"./project-runtime-repair-message-BUAUZm5Q.js";function a({distro:e,source:t},n,a){let o=[e?i({reason:`wsl-distro-missing`,preferredRuntime:{kind:`wsl`,distro:e}},a):a(`auto.components.settings.ProjectWindowsRuntimeSetting.distroMissingUnnamed`,`This floor's WSL distro is not installed. Choose an installed distro or switch this floor to Windows.`)];return t===`global-default`&&o.push(r(a)),n.bridgeDistro&&(!e||n.bridgeDistro===e)&&o.push(a(`auto.components.terminal.pane.TerminalErrorToast.wslBridgeDistroMissing`,`This floor's files are in that distro. If you removed it, reinstall or import it, or remove the floor from Orca.`)),o.join(`
-`)}function o(t,r=e,i={}){return t.split(`
-`).map(e=>{let t=n(e);return t?a(t,i,r):e}).join(`
-`)}function s(t,n=e){return a({distro:t,source:null},{bridgeDistro:t},n).replace(/\n/g,` `)}function c(e){let r=t(e).split(`
-`).filter(e=>e.trim().length>0);return r.length>0&&r.every(e=>n(e))}export{o as n,s as r,c as t};

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ChatNameEntry } from '../../shared/chat-names/chat-names-contract'
 import type { RuntimeWorktreePsResult } from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import { chatNamesCrmUrl } from './chat-names-crm'
+import { chatNamesCrmUrl, crmNotesUrl } from './chat-names-crm'
 import { ASK_EVERY_MS, ChatNamesService } from './chat-names-service'
 import { chatNameSnapshot } from './chat-names-snapshot'
 import { computerName, readOrCreateComputerId } from './computer-identity'
@@ -333,11 +333,31 @@ describe('sending and the saved copy', () => {
   })
 })
 
+describe('before a code is entered', () => {
+  it('asks the CRM nothing, and leaves unsent a code saved by a build with no CRM', async () => {
+    const names = service()
+    await names.check()
+    const old = { code: CODE, lastSentAt: null, problem: 'offline', computers: [], chats: [] }
+    await writeFixture(dir, 'state', old)
+    await names.check()
+    expect(await names.status()).toMatchObject({ connected: false })
+    expect(received).toEqual([])
+
+    await names.connect(CODE)
+    expect(received.map((request) => request.method)).toEqual(['PUT'])
+  })
+})
+
 describe('the CRM address', () => {
   it('is the live CRM unless a test or https says otherwise', () => {
-    expect(chatNamesCrmUrl('')).toBe('https://crm.invalid')
+    expect(chatNamesCrmUrl('')).toMatch(/^https:\/\/(?!crm\.invalid)/)
     expect(chatNamesCrmUrl('http://127.0.0.1:5000/x')).toBe('http://127.0.0.1:5000')
     expect(() => chatNamesCrmUrl('http://example.test')).toThrow('https')
+  })
+
+  it('is not given to the Notes relay', () => {
+    expect(crmNotesUrl('')).toBe('https://crm.invalid')
+    expect(crmNotesUrl('http://127.0.0.1:5000/x')).toBe('http://127.0.0.1:5000')
   })
 })
 

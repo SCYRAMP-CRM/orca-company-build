@@ -4,7 +4,6 @@ import {
   ListChecksIcon,
   BotIcon,
   MessageCircleIcon,
-  MessagesSquareIcon,
   StickyNoteIcon,
   TerminalSquareIcon,
   type LucideIcon
@@ -65,16 +64,8 @@ export function webRouteChoices(t: Translate): WebRouteChoice[] {
     },
     features: {
       label: t('web.routes.features', 'Features'),
-      hint: t(
-        'web.routes.featureLogHint',
-        'Feature logs and Moving Parts'
-      ),
+      hint: t('web.routes.featureLogHint', 'Feature logs and Moving Parts'),
       icon: ListChecksIcon
-    },
-    chats: {
-      label: t('web.routes.chats', 'All chats'),
-      hint: t('web.routes.chatsHint', 'Chat names from all your computers'),
-      icon: MessagesSquareIcon
     },
     agents: {
       label: t('web.routes.agents', 'Agents'),

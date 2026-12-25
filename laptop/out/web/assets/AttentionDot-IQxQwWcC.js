@@ -1,0 +1,1 @@
+import{Co as e,zo as t}from"./agents-api-CRnR23g-.js";var n=t(),r=e();function i(){let e=(0,n.c)(1),t;return e[0]===Symbol.for(`react.memo_cache_sentinel`)?(t=(0,r.jsx)(`span`,{"aria-hidden":!0,className:`size-1.5 shrink-0 rounded-full bg-status-warning`}),e[0]=t):t=e[0],t}export{i as t};

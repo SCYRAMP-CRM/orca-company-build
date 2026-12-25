@@ -1,1 +1,0 @@
-import{a4 as e}from"./web-index-COL4wstJ.js";function t(t,n,r){return n.terminalThemes?n.diff:e(t,n.diff,r)}export{t};

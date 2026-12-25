@@ -1,1 +1,0 @@
-import{Sv as e,wv as t}from"./web-index-COL4wstJ.js";function n(n,r={}){t(n,e.getState().activeView===`settings`?{...r,destination:`system`}:r)}export{n as t};

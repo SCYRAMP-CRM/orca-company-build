@@ -468,7 +468,8 @@ import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-
 import {
   ChatNamesComputerAddressParams,
   ChatNamesConnectParams,
-  ChatNamesLocateParams
+  ChatNamesLocateParams,
+  ChatNamesSignInParams
 } from './chat-names/chat-names-params'
 import {
   ClaimLegacyJournalRetirementParams,
@@ -1862,6 +1863,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'chatNames.disconnect': null,
   'chatNames.locate': ChatNamesLocateParams,
   'chatNames.setComputerAddress': ChatNamesComputerAddressParams,
+  'chatNames.signIn': ChatNamesSignInParams,
+  'chatNames.signOut': null,
   'chatNames.status': null,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,

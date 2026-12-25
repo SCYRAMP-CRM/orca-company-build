@@ -931,6 +931,8 @@
     "chatNames.disconnect",
     "chatNames.locate",
     "chatNames.setComputerAddress",
+    "chatNames.signIn",
+    "chatNames.signOut",
     "chatNames.status",
     "computer.capabilities",
     "computer.click",

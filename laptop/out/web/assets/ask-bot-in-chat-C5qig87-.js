@@ -1,1 +1,0 @@
-import{U as e}from"./terminal-DGaUVakj.js";import{Sv as t}from"./web-index-COL4wstJ.js";function n(n,r){let{activeView:i,closeSettingsPage:a}=t.getState();i===`settings`&&a(),e(n,{draft:r})}export{n as t};

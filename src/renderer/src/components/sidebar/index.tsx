@@ -20,6 +20,7 @@ import { CrmAccountRow } from './chrome/CrmAccountRow'
 import {
   ChatListViewHead,
   ChatListViewTail,
+  CrmSidebarBlock,
   useSidebarHeaderLayout
 } from './other-computers/ChatListViews'
 import WorkspaceKanbanDrawer from './workspace-board/surface/WorkspaceKanbanDrawer'
@@ -346,6 +347,8 @@ function Sidebar({
                   </SidebarContentViewport>
                 </HeaderLayoutContext>
               </DndContext>
+
+              <CrmSidebarBlock />
 
               <div className="relative mt-auto shrink-0">
                 <SetupScriptPromptCard />

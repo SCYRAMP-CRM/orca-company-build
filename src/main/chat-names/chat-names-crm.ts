@@ -2,7 +2,7 @@ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { z } from 'zod'
 import type { ChatNameEntry, ChatNamesProblem } from '../../shared/chat-names/chat-names-contract'
 
-const DEFAULT_CRM_URL = 'https://crm.invalid'
+const DEFAULT_CRM_URL = 'https://d3blj8n8yhvyjy.cloudfront.net'
 
 /** The CRM's address; a test points it at a server on this computer. */
 export function chatNamesCrmUrl(override = process.env.ORCA_CRM_API_URL): string {
@@ -15,6 +15,11 @@ export function chatNamesCrmUrl(override = process.env.ORCA_CRM_API_URL): string
     throw new Error('ORCA_CRM_API_URL must be https, or http on this computer')
   }
   return url.origin
+}
+
+/** The Notes screen is not part of this build: its relay is pointed at no CRM. */
+export function crmNotesUrl(override = process.env.ORCA_CRM_API_URL): string {
+  return override ? chatNamesCrmUrl(override) : 'https://crm.invalid'
 }
 
 const Everything = lazyZodSchema(() =>
@@ -42,6 +47,12 @@ const Everything = lazyZodSchema(() =>
   })
 )
 export type CrmChatNames = z.infer<typeof Everything>
+
+/** The person's list as the CRM answers it, or null when the answer is something else. */
+export function parseCrmChatNames(body: unknown): CrmChatNames | null {
+  const parsed = Everything.safeParse(body)
+  return parsed.success ? parsed.data : null
+}
 
 export class ChatNamesCrmError extends Error {
   constructor(readonly problem: ChatNamesProblem) {
@@ -96,12 +107,12 @@ export async function sendChatNames(
   snapshot: { deviceId: string; computerName: string; chats: ChatNameEntry[] }
 ): Promise<CrmChatNames> {
   const response = await request(baseUrl, 'PUT', code, snapshot)
-  const parsed = Everything.safeParse(await response.json().catch(() => null))
-  if (!parsed.success) {
+  const list = parseCrmChatNames(await response.json().catch(() => null))
+  if (!list) {
     // A sign-in page or proxy answering in the CRM's place.
     throw new ChatNamesCrmError('offline')
   }
-  return parsed.data
+  return list
 }
 
 export async function disconnectFromCrm(baseUrl: string, code: string): Promise<void> {

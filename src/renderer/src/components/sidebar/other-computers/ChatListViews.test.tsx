@@ -20,12 +20,18 @@ const status: ChatNamesStatus = {
   chats: [],
   addresses: {}
 }
+const crm = vi.hoisted(() => ({ signIn: vi.fn(), signOut: vi.fn(), apply: vi.fn() }))
+vi.mock('@/web/routes/web-chat-names-client', () => ({
+  signInToCrm: crm.signIn,
+  signOutOfCrm: crm.signOut
+}))
 vi.mock('./chat-names-store', () => ({
+  applyChatNamesStatus: crm.apply,
   useChatNamesStatus: () => status,
   useThisComputerName: () => 'EXAMPLE-PC'
 }))
 
-import { ChatListViewHead, ChatListViewTail } from './ChatListViews'
+import { ChatListViewHead, ChatListViewTail, CrmSidebarBlock } from './ChatListViews'
 import { DeviceTag } from './DeviceTag'
 import { resetChatListViewForTest, setChatListView } from './chat-list-view-store'
 
@@ -67,7 +73,11 @@ beforeEach(() => {
   resetChatListViewForTest()
   model.current = { ready: true, connected: true, chats: [], computers: [], saveAddress: vi.fn() }
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  delete status.signIn
+  vi.clearAllMocks()
+})
 
 it('starts on Floors with no computers block and remembers a change in this browser', () => {
   model.current = { ...model.current, chats: [chat('a', 'App')], computers: [laptop()] }
@@ -178,4 +188,46 @@ it('lets a device be folded and its address saved from the device header', () =>
 it('keeps the device line under this computer’s own threads in the Devices view too', () => {
   setChatListView('devices')
   expect(render(<DeviceTag />).container.querySelector('[data-device-tag]')).not.toBeNull()
+})
+
+it('signs in to the CRM from the sidebar and forgets the password', async () => {
+  status.signIn = { name: null }
+  model.current = { ...model.current, connected: false }
+  crm.signIn.mockResolvedValue({ failure: 'wrong', status })
+  render(<CrmSidebarBlock />)
+  const password = screen.getByLabelText<HTMLInputElement>('CRM password')
+  fireEvent.change(screen.getByLabelText('CRM username or email'), {
+    target: { value: ' made-up ' }
+  })
+  fireEvent.change(password, { target: { value: 'made-up-pass' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  expect(await screen.findByRole('alert')).toBeTruthy()
+  expect(crm.signIn).toHaveBeenCalledWith('made-up', 'made-up-pass')
+  expect(password.value).toBe('')
+  expect(screen.queryByText(/Connect this computer/)).toBeNull()
+  expect(document.querySelector('a[href*="page=chats"]')).toBeNull()
+})
+
+it('shows a signed-in person’s other computers by Floor in the sidebar, and signs out', () => {
+  status.signIn = { name: 'Made Up' }
+  crm.signOut.mockResolvedValue(status)
+  model.current = { ...model.current, chats: [chat('a', 'App')], computers: [laptop()] }
+  render(<CrmSidebarBlock />)
+  expect(screen.getByText(/Signed in to the CRM as Made Up/)).toBeTruthy()
+  const device = found(document, '[data-device-section="lap"]')
+  expect(within(device).getByText('App')).toBeTruthy()
+  expect(found(device, '[data-other-computer-chat]').getAttribute('href')).toBe(
+    'https://lap.ts.net:16788/orca?openChat=a'
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+  expect(crm.signOut).toHaveBeenCalledTimes(1)
+})
+
+it('has one CRM block, at the foot of the sidebar, only for an Orca with a sign-in', () => {
+  expect(render(<CrmSidebarBlock />).container.innerHTML).toBe('')
+  cleanup()
+  status.signIn = { name: null }
+  model.current = { ...model.current, connected: false }
+  setChatListView('devices')
+  expect(render(<ChatListViewTail />).container.innerHTML).toBe('')
 })

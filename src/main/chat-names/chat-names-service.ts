@@ -1,6 +1,7 @@
 import type {
   ChatNameEntry,
   ChatNamesProblem,
+  ChatNamesSignInAnswer,
   ChatNamesStatus
 } from '../../shared/chat-names/chat-names-contract'
 import {
@@ -16,6 +17,7 @@ import {
   type ChatNamesWrite,
   type ChatNamesState
 } from './chat-names-state-file'
+import type { ChatNamesSignIn } from './chat-names-sign-in'
 import { readComputerAddresses, writeComputerAddress } from './computer-addresses-file'
 import { computerName, readOrCreateComputerId } from './computer-identity'
 
@@ -34,7 +36,7 @@ function withoutFloor(chat: ChatNameEntry): ChatNameEntry {
 }
 
 /** Keeps the CRM's rows for this computer equal to its chats, and this computer's copy of
- *  everyone of its person's chats. Nothing runs until a code is entered. */
+ *  everyone of its person's chats. Nothing runs until a code is entered or its person signs in. */
 export class ChatNamesService {
   private timer: ReturnType<typeof setTimeout> | null = null
   private queue: Promise<unknown> = Promise.resolve()
@@ -49,7 +51,9 @@ export class ChatNamesService {
     private readonly source: ChatNamesSource,
     private readonly persist: ChatNamesWrite,
     private readonly crmUrl: () => string = chatNamesCrmUrl,
-    private readonly now: () => number = Date.now
+    private readonly now: () => number = Date.now,
+    /** The person's own CRM sign-in, which only reads. Null where this Orca offers none. */
+    private readonly crmSignIn: ChatNamesSignIn | null = null
   ) {}
 
   start(): void {
@@ -63,11 +67,26 @@ export class ChatNamesService {
       clearTimeout(this.timer)
       this.timer = null
     }
+    this.crmSignIn?.signOut()
   }
 
   async status(): Promise<ChatNamesStatus> {
+    const signedIn = this.crmSignIn?.copy()
+    if (signedIn) {
+      return {
+        connected: true,
+        thisDeviceId: await readOrCreateComputerId(this.userDataPath),
+        thisComputerName: computerName(),
+        lastSentAt: signedIn.readAt,
+        problem: signedIn.problem,
+        computers: signedIn.computers,
+        chats: signedIn.chats,
+        addresses: await readComputerAddresses(this.userDataPath),
+        signIn: { name: signedIn.name }
+      }
+    }
     const state = await readChatNamesState(this.userDataPath)
-    return {
+    const status: ChatNamesStatus = {
       connected: state !== null && state.problem !== 'disconnected',
       thisDeviceId: state ? await readOrCreateComputerId(this.userDataPath) : null,
       thisComputerName: computerName(),
@@ -77,6 +96,25 @@ export class ChatNamesService {
       chats: state?.chats ?? [],
       addresses: await readComputerAddresses(this.userDataPath)
     }
+    if (!this.crmSignIn) {
+      return status
+    }
+    const ended = this.crmSignIn.ended()
+    return {
+      ...status,
+      problem: ended ? 'signed-out' : status.problem,
+      signIn: { name: null }
+    }
+  }
+
+  async signIn(username: string, password: string): Promise<ChatNamesSignInAnswer> {
+    const failure = this.crmSignIn ? await this.crmSignIn.signIn(username, password) : 'not-allowed'
+    return { failure, status: await this.status() }
+  }
+
+  signOut(): Promise<ChatNamesStatus> {
+    this.crmSignIn?.signOut()
+    return this.status()
   }
 
   /** Saves where another computer's Orca opens (`null` forgets it). Nothing is sent to the CRM. */
@@ -93,6 +131,7 @@ export class ChatNamesService {
     return this.inTurn(async () => {
       await writeChatNamesState(this.persist, this.userDataPath, {
         code,
+        crm: this.crmUrl(),
         lastSentAt: null,
         problem: null,
         computers: [],
@@ -127,9 +166,13 @@ export class ChatNamesService {
     })
   }
 
-  /** One look at the chats; sends when they changed, after a failure, or to hear the others. */
+  /** One look at the chats; sends when they changed, after a failure, or to hear the others. A signed-in
+   *  person's list is read on the same round. */
   check(): Promise<void> {
-    return this.inTurn(() => this.send())
+    return this.inTurn(async () => {
+      await this.crmSignIn?.read()
+      await this.send()
+    })
   }
 
   private inTurn<T>(run: () => Promise<T>): Promise<T> {

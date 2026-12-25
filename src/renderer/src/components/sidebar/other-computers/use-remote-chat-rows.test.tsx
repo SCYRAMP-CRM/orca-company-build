@@ -9,6 +9,8 @@ const model: { current: OtherComputerChatsModel } = {
   current: { ready: true, connected: true, chats: [], computers: [], saveAddress: vi.fn() }
 }
 const store: { filterRepoIds: string[] } = { filterRepoIds: [] }
+const account: { signIn?: { name: string | null } } = {}
+vi.mock('./chat-names-store', () => ({ useChatNamesStatus: () => account }))
 vi.mock('./use-other-computer-chats', () => ({ useOtherComputerChats: () => model.current }))
 vi.mock('@/app-shell/platform/web-client-location', () => ({ isWebClientLocation: () => true }))
 vi.mock('@/store/index', () => ({
@@ -61,6 +63,7 @@ beforeEach(() => {
   window.localStorage.clear()
   resetChatListViewForTest()
   store.filterRepoIds = []
+  delete account.signIn
   model.current = { ready: true, connected: true, chats, computers: [], saveAddress: vi.fn() }
 })
 
@@ -109,4 +112,11 @@ it('does not put threads in either of two different projects that share a name',
   const { result } = renderHook(() => useRowsWithRemoteChats(twice, 'repo', new Set()))
   expect(shape(result.current).slice(0, 4)).toEqual(['header:a', 'item:a1', 'header:b', 'item:b1'])
   expect(shape(result.current)).toContain('group:App@LAP')
+})
+
+it('adds nothing for an Orca with its own CRM sign-in, which lists them below the list instead', () => {
+  account.signIn = { name: 'Made Up' }
+  expect(renderHook(() => useRowsWithRemoteChats(rows, 'repo', new Set())).result.current).toBe(
+    rows
+  )
 })

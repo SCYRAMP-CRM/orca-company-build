@@ -14,6 +14,14 @@ export const ChatNamesConnectParams = lazyZodSchema(() =>
   })
 )
 
+/** The person's own CRM sign-in. Used for one request and never kept. */
+export const ChatNamesSignInParams = lazyZodSchema(() =>
+  z.object({
+    username: z.string().trim().min(1).max(256),
+    password: z.string().min(1).max(1024)
+  })
+)
+
 /** Where another computer's Orca opens: its id, and a web address (`null` forgets it). */
 export const ChatNamesComputerAddressParams = lazyZodSchema(() =>
   z.object({

@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import type { ChatNamesStatus } from '../../../../shared/chat-names/chat-names-contract'
+import type {
+  ChatNamesSignInAnswer,
+  ChatNamesStatus
+} from '../../../../shared/chat-names/chat-names-contract'
 import { callRuntimeResult } from '../runtime/client/web-runtime-calls'
 
 export const readChatNames = (): Promise<ChatNamesStatus> => callRuntimeResult('chatNames.status')
@@ -7,6 +10,12 @@ export const connectChatNames = (code: string): Promise<ChatNamesStatus> =>
   callRuntimeResult('chatNames.connect', { code }, 30_000)
 export const disconnectChatNames = (): Promise<ChatNamesStatus> =>
   callRuntimeResult('chatNames.disconnect', undefined, 30_000)
+
+/** Signs this computer's Orca in to the CRM; it may take two CRM requests. */
+export const signInToCrm = (username: string, password: string): Promise<ChatNamesSignInAnswer> =>
+  callRuntimeResult('chatNames.signIn', { username, password }, 45_000)
+export const signOutOfCrm = (): Promise<ChatNamesStatus> =>
+  callRuntimeResult('chatNames.signOut', undefined, 15_000)
 
 const CRM_API = '/sam-crm/api'
 const Csrf = z.object({ csrfToken: z.string() })

@@ -1,0 +1,1 @@
+import{BM as e,Ll as t,UM as n}from"./web-index-HnmlaLP0.js";function r(){return t(n,e,e)}export{r as t};

@@ -1,10 +1,14 @@
 import { defineMethod } from '../../core'
 import { chatNamesServiceFor, locateChat } from '../../../../chat-names/chat-names-host'
-import type { ChatNamesStatus } from '../../../../../shared/chat-names/chat-names-contract'
+import type {
+  ChatNamesSignInAnswer,
+  ChatNamesStatus
+} from '../../../../../shared/chat-names/chat-names-contract'
 import {
   ChatNamesComputerAddressParams,
   ChatNamesConnectParams,
-  ChatNamesLocateParams
+  ChatNamesLocateParams,
+  ChatNamesSignInParams
 } from '../../../../../shared/rpc-contract/chat-names/chat-names-params'
 
 /** Step 5: connect this computer with a code, and read its copy of the list. The code is never
@@ -24,6 +28,21 @@ export const CHAT_NAMES_METHODS = [
     share: 'not-shared',
     params: ChatNamesConnectParams,
     handler: (params, { runtime }) => chatNamesServiceFor(runtime).connect(params.code)
+  }),
+  defineMethod({
+    name: 'chatNames.signIn',
+    permission: 'accounts-admin',
+    share: 'not-shared',
+    params: ChatNamesSignInParams,
+    handler: (params, { runtime }): Promise<ChatNamesSignInAnswer> =>
+      chatNamesServiceFor(runtime).signIn(params.username, params.password)
+  }),
+  defineMethod({
+    name: 'chatNames.signOut',
+    permission: 'accounts-admin',
+    share: 'not-shared',
+    params: null,
+    handler: (_params, { runtime }) => chatNamesServiceFor(runtime).signOut()
   }),
   defineMethod({
     name: 'chatNames.setComputerAddress',
